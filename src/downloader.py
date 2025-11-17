@@ -35,9 +35,15 @@ class Downloader:
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(exist_ok=True)
     
-    def download_file(self, url: str, output_path: Path, is_string: bool = False) -> Dict[str, any]:
+    def download_file(self, url: str, output_path: Path, is_string: bool = False, skip_existing: bool = False) -> Dict[str, any]:
         """
         Download a file from URL and save it to the specified path.
+        
+        Args:
+            url: URL to download
+            output_path: Path where to save the file
+            is_string: Whether this is a string/text file
+            skip_existing: If True, skip download if file already exists
         
         Returns dict with 'success' (bool), 'code' (int), 'content_type' (str), 'error' (str)
         """
@@ -51,8 +57,8 @@ class Downloader:
         # Create parent directories
         output_path.parent.mkdir(parents=True, exist_ok=True)
         
-        # Skip if file already exists
-        if output_path.exists():
+        # Skip if file already exists and skip_existing is True
+        if skip_existing and output_path.exists():
             print(f"  [SKIP] Already exists: {output_path.relative_to(self.output_dir)}")
             result["success"] = True
             result["code"] = 200  # Assume success if file exists
@@ -110,7 +116,7 @@ class Downloader:
         
         return result
     
-    def run(self, worlds: List[World], skip_strings: bool = False, skip_images: bool = False) -> List[World]:
+    def run(self, worlds: List[World], skip_strings: bool = False, skip_images: bool = False, skip_existing: bool = False) -> List[World]:
         """
         Download assets for the given worlds.
         
@@ -118,6 +124,7 @@ class Downloader:
             worlds: List of World instances
             skip_strings: If True, skip downloading string URLs
             skip_images: If True, skip downloading image URLs
+            skip_existing: If True, skip downloading files that already exist
             
         Returns:
             Updated list of World instances
@@ -159,7 +166,7 @@ class Downloader:
             for i, url in enumerate(sorted(string_urls), 1):
                 print(f"[{i}/{len(string_urls)}] {url}")
                 output_path = get_file_path_from_url(url, self.output_dir)
-                result = self.download_file(url, output_path, is_string=True)
+                result = self.download_file(url, output_path, is_string=True, skip_existing=skip_existing)
                 
                 # Update World instances with download metadata
                 for world in worlds:
@@ -187,7 +194,7 @@ class Downloader:
             for i, url in enumerate(sorted(image_urls), 1):
                 print(f"[{i}/{len(image_urls)}] {url}")
                 output_path = get_file_path_from_url(url, self.output_dir)
-                result = self.download_file(url, output_path, is_string=False)
+                result = self.download_file(url, output_path, is_string=False, skip_existing=skip_existing)
                 
                 # Update World instances with download metadata
                 for world in worlds:
@@ -249,6 +256,11 @@ Examples:
         action='store_true',
         help='Skip downloading image URLs'
     )
+    parser.add_argument(
+        '--skip-existing',
+        action='store_true',
+        help='Skip downloading files that already exist'
+    )
     args = parser.parse_args()
     
     # Load JSON file
@@ -274,7 +286,12 @@ Examples:
     
     # Run downloader
     downloader = Downloader()
-    updated_worlds = downloader.run(worlds, skip_strings=args.skip_strings, skip_images=args.skip_images)
+    updated_worlds = downloader.run(
+        worlds,
+        skip_strings=args.skip_strings,
+        skip_images=args.skip_images,
+        skip_existing=args.skip_existing
+    )
     
     # Save updated JSON file
     result_data = [world.to_dict() for world in updated_worlds]

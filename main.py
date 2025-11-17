@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from src.log_parser import LogParser
 from src.downloader import Downloader
+from src.server import AssetServer
 from src.classes import World
 
 WORLDS_FILE = "worlds.json"
@@ -73,6 +74,7 @@ Examples:
   python main.py --download         # Only download assets
   python main.py --skip-strings     # Skip strings in both parser and downloader
   python main.py --skip-images      # Skip images in both parser and downloader
+  python main.py --skip-existing    # Skip downloading files that already exist
   python main.py --parse --skip-strings  # Only parse, skip strings
   python main.py --download --skip-images  # Only download, skip images
         """
@@ -97,11 +99,79 @@ Examples:
         action='store_true',
         help='Skip image URLs in parser and downloader'
     )
+    parser.add_argument(
+        '--skip-existing',
+        action='store_true',
+        help='Skip downloading files that already exist'
+    )
+    
+    # Server arguments
+    parser.add_argument(
+        '--server',
+        action='store_true',
+        help='Start web server to serve downloaded assets'
+    )
+    parser.add_argument(
+        '--port',
+        type=int,
+        default=8000,
+        help='Port for web server (default: 8000)'
+    )
+    parser.add_argument(
+        '--base-dir',
+        type=str,
+        default='www',
+        help='Base directory for web server (default: www)'
+    )
+    parser.add_argument(
+        '--worlds-file',
+        type=str,
+        default='worlds.json',
+        help='Path to worlds.json for URL mapping (default: worlds.json)'
+    )
+    parser.add_argument(
+        '--respond-with',
+        type=int,
+        help='HTTP status code to respond with for all requests'
+    )
+    parser.add_argument(
+        '--black-pixel',
+        action='store_true',
+        help='Respond to all image requests with a black pixel'
+    )
+    parser.add_argument(
+        '--custom-image',
+        type=str,
+        help='Path or URL to custom image for image requests'
+    )
+    parser.add_argument(
+        '--custom-names',
+        type=str,
+        help='Comma-separated list of names to inject into user lists'
+    )
+    parser.add_argument(
+        '--custom-ids',
+        type=str,
+        help='Comma-separated list of user IDs to inject into user lists'
+    )
+    parser.add_argument(
+        '--replace-mode',
+        type=str,
+        choices=['empty', 'prepend', 'append', 'inject'],
+        default='append',
+        help='How to handle user lists: empty/prepend/append/inject (default: append)'
+    )
+    
     args = parser.parse_args()
     
-    # If neither --parse nor --download is specified, do both
-    do_parse = args.parse or (not args.parse and not args.download)
-    do_download = args.download or (not args.parse and not args.download)
+    # Validate server arguments
+    if args.black_pixel and args.custom_image:
+        print("Error: Cannot specify both --black-pixel and --custom-image")
+        return 1
+    
+    # If neither --parse nor --download is specified, do both (unless --server is specified)
+    do_parse = args.parse or (not args.parse and not args.download and not args.server)
+    do_download = args.download or (not args.parse and not args.download and not args.server)
     
     # Load existing worlds
     worlds_file = Path(WORLDS_FILE)
@@ -130,8 +200,37 @@ Examples:
         print("DOWNLOADING ASSETS")
         print("=" * 60)
         downloader = Downloader()
-        worlds = downloader.run(worlds, skip_strings=args.skip_strings, skip_images=args.skip_images)
+        worlds = downloader.run(
+            worlds,
+            skip_strings=args.skip_strings,
+            skip_images=args.skip_images,
+            skip_existing=args.skip_existing
+        )
         save_worlds(worlds_file, worlds)
+    
+    # Start web server
+    if args.server:
+        print("=" * 60)
+        print("STARTING WEB SERVER")
+        print("=" * 60)
+        
+        # Parse custom names and IDs
+        custom_names = [name.strip() for name in args.custom_names.split(',')] if args.custom_names else []
+        custom_ids = [id.strip() for id in args.custom_ids.split(',')] if args.custom_ids else []
+        
+        server = AssetServer(
+            port=args.port,
+            base_dir=args.base_dir,
+            worlds_file=args.worlds_file,
+            respond_with=args.respond_with,
+            black_pixel=args.black_pixel,
+            custom_image=args.custom_image,
+            custom_names=custom_names,
+            custom_ids=custom_ids,
+            replace_mode=args.replace_mode
+        )
+        
+        server.start()
     
     return 0
 
