@@ -114,8 +114,26 @@ Examples:
     parser.add_argument(
         '--port',
         type=int,
-        default=8000,
-        help='Port for web server (default: 8000)'
+        default=80,
+        help='HTTP port for web server (default: 80)'
+    )
+    parser.add_argument(
+        '--https-port',
+        type=int,
+        default=None,
+        help='HTTPS port for web server (default: 443, requires --ssl-cert and --ssl-key)'
+    )
+    parser.add_argument(
+        '--ssl-cert',
+        type=str,
+        default=None,
+        help='Path to SSL certificate file for HTTPS'
+    )
+    parser.add_argument(
+        '--ssl-key',
+        type=str,
+        default=None,
+        help='Path to SSL private key file for HTTPS'
     )
     parser.add_argument(
         '--base-dir',
@@ -218,8 +236,14 @@ Examples:
         custom_names = [name.strip() for name in args.custom_names.split(',')] if args.custom_names else []
         custom_ids = [id.strip() for id in args.custom_ids.split(',')] if args.custom_ids else []
         
+        # Enable HTTPS on port 443 by default if SSL cert/key are provided
+        https_port = args.https_port
+        if https_port is None and (args.ssl_cert or args.ssl_key):
+            https_port = 443
+        
         server = AssetServer(
             port=args.port,
+            https_port=https_port,
             base_dir=args.base_dir,
             worlds_file=args.worlds_file,
             respond_with=args.respond_with,
@@ -227,7 +251,9 @@ Examples:
             custom_image=args.custom_image,
             custom_names=custom_names,
             custom_ids=custom_ids,
-            replace_mode=args.replace_mode
+            replace_mode=args.replace_mode,
+            ssl_cert=args.ssl_cert,
+            ssl_key=args.ssl_key
         )
         
         server.start()

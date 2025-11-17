@@ -16,9 +16,11 @@ import requests
 from io import BytesIO
 from .utils import get_file_path_from_url
 from .classes import World
+from .web.rules import load_all_rules, find_matching_rule
 
-# Default port
-DEFAULT_PORT = 8000
+# Default ports
+DEFAULT_HTTP_PORT = 80
+DEFAULT_HTTPS_PORT = 443
 
 
 class AssetRequestHandler(http.server.SimpleHTTPRequestHandler):
@@ -93,7 +95,7 @@ class AssetRequestHandler(http.server.SimpleHTTPRequestHandler):
                     if self._is_text_file(file_path_normalized):
                         try:
                             content_str = content.decode('utf-8', errors='ignore')
-                            processed_content = self._process_text_content(content_str, file_path_normalized)
+                            processed_content = self._process_text_content(content_str, file_path_normalized, original_url)
                             content = processed_content.encode('utf-8')
                         except:
                             pass  # If processing fails, use original content
@@ -195,7 +197,7 @@ class AssetRequestHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(content)
     
-    def _process_text_content(self, content: str, file_path: Path) -> str:
+    def _process_text_content(self, content: str, file_path: Path, url: Optional[str] = None) -> str:
         """Process text content and inject custom names/IDs if needed."""
         custom_names = self.server_config.get('custom_names', [])
         custom_ids = self.server_config.get('custom_ids', [])
@@ -204,7 +206,14 @@ class AssetRequestHandler(http.server.SimpleHTTPRequestHandler):
         if not custom_names and not custom_ids:
             return content
         
-        # Try to detect the format
+        # Try to find a matching rule
+        rules = self.server_config.get('rules', [])
+        if rules and url:
+            rule = find_matching_rule(url, rules)
+            if rule:
+                return rule.process(content, custom_names, custom_ids, replace_mode)
+        
+        # Fall back to default processing
         if self._is_json_format(content):
             return self._process_json(content, custom_names, custom_ids, replace_mode)
         elif self._is_newline_format(content):
@@ -216,7 +225,20 @@ class AssetRequestHandler(http.server.SimpleHTTPRequestHandler):
     def _process_text_file(self, file_path: Path) -> str:
         """Process text file and inject custom names/IDs if needed."""
         content = file_path.read_text(encoding='utf-8', errors='ignore')
-        return self._process_text_content(content, file_path)
+        # Try to get URL from url_map for rule matching
+        # Normalize path to match url_map keys
+        base_dir = Path(self.server_config.get('base_dir', 'www'))
+        try:
+            base_dir_resolved = base_dir.resolve()
+            file_path_resolved = file_path.resolve()
+            relative_path = file_path_resolved.relative_to(base_dir_resolved)
+            file_path_normalized = base_dir_resolved / relative_path
+        except (ValueError, OSError):
+            file_path_normalized = file_path
+        
+        url_map = self.server_config.get('url_map', {})
+        url = url_map.get(str(file_path_normalized))
+        return self._process_text_content(content, file_path, url)
     
     def _is_json_format(self, content: str) -> bool:
         """Check if content is JSON format."""
@@ -354,7 +376,8 @@ class AssetServer:
     
     def __init__(
         self,
-        port: int = DEFAULT_PORT,
+        port: int = DEFAULT_HTTP_PORT,
+        https_port: Optional[int] = None,
         base_dir: str = "www",
         worlds_file: str = "worlds.json",
         respond_with: Optional[int] = None,
@@ -362,13 +385,16 @@ class AssetServer:
         custom_image: Optional[str] = None,
         custom_names: Optional[List[str]] = None,
         custom_ids: Optional[List[str]] = None,
-        replace_mode: str = "append"
+        replace_mode: str = "append",
+        ssl_cert: Optional[str] = None,
+        ssl_key: Optional[str] = None
     ):
         """
         Initialize the asset server.
         
         Args:
-            port: Port to listen on
+            port: HTTP port to listen on (default: 80)
+            https_port: HTTPS port to listen on (default: 443, requires SSL cert/key)
             base_dir: Base directory to serve files from
             worlds_file: Path to worlds.json file for URL mapping
             respond_with: HTTP status code to respond with for all requests
@@ -377,17 +403,29 @@ class AssetServer:
             custom_names: List of custom names to inject
             custom_ids: List of custom user IDs to inject
             replace_mode: How to handle user lists (empty/prepend/append/inject)
+            ssl_cert: Path to SSL certificate file for HTTPS
+            ssl_key: Path to SSL private key file for HTTPS
         """
         self.port = port
+        self.https_port = https_port
+        self.ssl_cert = ssl_cert
+        self.ssl_key = ssl_key
         self.base_dir = Path(base_dir)
         self.worlds_file = Path(worlds_file)
+        self._temp_cert_file = None
+        self._temp_key_file = None
         
         # Build URL mapping from worlds.json
         url_map = self._build_url_map()
         
+        # Set up rules directory and load all rules
+        rules_dir = Path(__file__).parent / 'web' / 'rules'
+        rules = load_all_rules(rules_dir)
+        
         self.server_config = {
             'base_dir': str(self.base_dir),
             'url_map': url_map,
+            'rules': rules,
             'respond_with': respond_with,
             'black_pixel': black_pixel,
             'custom_image': custom_image,
@@ -396,6 +434,7 @@ class AssetServer:
             'replace_mode': replace_mode
         }
         self.httpd = None
+        self.httpsd = None
     
     def _build_url_map(self) -> Dict[str, str]:
         """
@@ -450,44 +489,234 @@ class AssetServer:
         
         return url_map
     
+    def _generate_self_signed_cert(self) -> tuple[str, str]:
+        """
+        Generate a self-signed SSL certificate.
+        
+        Returns:
+            Tuple of (cert_file_path, key_file_path)
+        """
+        import tempfile
+        import ipaddress
+        from datetime import datetime, timedelta
+        from cryptography import x509
+        from cryptography.x509.oid import NameOID
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import rsa
+        
+        # Create temporary files for cert and key
+        cert_file = tempfile.NamedTemporaryFile(mode='wb', delete=False, suffix='.pem')
+        key_file = tempfile.NamedTemporaryFile(mode='wb', delete=False, suffix='.pem')
+        
+        try:
+            # Generate private key
+            private_key = rsa.generate_private_key(
+                public_exponent=65537,
+                key_size=2048,
+            )
+            
+            # Create certificate
+            subject = issuer = x509.Name([
+                x509.NameAttribute(NameOID.COUNTRY_NAME, "US"),
+                x509.NameAttribute(NameOID.STATE_OR_PROVINCE_NAME, "CA"),
+                x509.NameAttribute(NameOID.LOCALITY_NAME, "San Francisco"),
+                x509.NameAttribute(NameOID.ORGANIZATION_NAME, "VRChat Asset Server"),
+                x509.NameAttribute(NameOID.COMMON_NAME, "localhost"),
+            ])
+            
+            cert = x509.CertificateBuilder().subject_name(
+                subject
+            ).issuer_name(
+                issuer
+            ).public_key(
+                private_key.public_key()
+            ).serial_number(
+                x509.random_serial_number()
+            ).not_valid_before(
+                datetime.utcnow()
+            ).not_valid_after(
+                datetime.utcnow() + timedelta(days=365)
+            ).add_extension(
+                x509.SubjectAlternativeName([
+                    x509.DNSName("localhost"),
+                    x509.DNSName("127.0.0.1"),
+                    x509.IPAddress(ipaddress.IPv4Address("127.0.0.1")),
+                    x509.IPAddress(ipaddress.IPv6Address("::1")),
+                ]),
+                critical=False,
+            ).sign(private_key, hashes.SHA256())
+            
+            # Write certificate
+            cert_file.write(cert.public_bytes(serialization.Encoding.PEM))
+            cert_file.close()
+            
+            # Write private key
+            key_file.write(private_key.private_bytes(
+                encoding=serialization.Encoding.PEM,
+                format=serialization.PrivateFormat.PKCS8,
+                encryption_algorithm=serialization.NoEncryption()
+            ))
+            key_file.close()
+            
+            return cert_file.name, key_file.name
+        except Exception as e:
+            # Clean up on error
+            import os
+            try:
+                os.unlink(cert_file.name)
+            except:
+                pass
+            try:
+                os.unlink(key_file.name)
+            except:
+                pass
+            raise e
+    
     def start(self):
-        """Start the web server."""
+        """Start the web server(s)."""
+        import threading
+        import ipaddress
+        
         handler = lambda *args, **kwargs: AssetRequestHandler(*args, **kwargs, server_config=self.server_config)
         
+        # Print configuration
+        print(f"Serving files from: {self.base_dir.absolute()}")
+        print(f"URL mapping: {len(self.server_config['url_map'])} URLs loaded")
+        print("Fetching from original URLs first (1s timeout), falling back to local copies")
+        if self.server_config['respond_with']:
+            print(f"All requests will respond with HTTP {self.server_config['respond_with']}")
+        if self.server_config['black_pixel']:
+            print("Image requests will return a black pixel")
+        if self.server_config['custom_image']:
+            print(f"Image requests will return: {self.server_config['custom_image']}")
+        if self.server_config['custom_names'] or self.server_config['custom_ids']:
+            print(f"User lists will be modified (mode: {self.server_config['replace_mode']})")
+            if self.server_config['custom_names']:
+                print(f"  Custom names: {', '.join(self.server_config['custom_names'])}")
+            if self.server_config['custom_ids']:
+                print(f"  Custom IDs: {', '.join(self.server_config['custom_ids'])}")
+        
+        # Start HTTP server
         try:
             self.httpd = socketserver.TCPServer(("", self.port), handler)
             self.httpd.allow_reuse_address = True
-            print(f"Server starting on port {self.port}")
-            print(f"Serving files from: {self.base_dir.absolute()}")
-            print(f"URL mapping: {len(self.server_config['url_map'])} URLs loaded")
-            print("Fetching from original URLs first (1s timeout), falling back to local copies")
-            if self.server_config['respond_with']:
-                print(f"All requests will respond with HTTP {self.server_config['respond_with']}")
-            if self.server_config['black_pixel']:
-                print("Image requests will return a black pixel")
-            if self.server_config['custom_image']:
-                print(f"Image requests will return: {self.server_config['custom_image']}")
-            if self.server_config['custom_names'] or self.server_config['custom_ids']:
-                print(f"User lists will be modified (mode: {self.server_config['replace_mode']})")
-                if self.server_config['custom_names']:
-                    print(f"  Custom names: {', '.join(self.server_config['custom_names'])}")
-                if self.server_config['custom_ids']:
-                    print(f"  Custom IDs: {', '.join(self.server_config['custom_ids'])}")
-            print(f"\nServer running at http://0.0.0.0:{self.port}/")
-            print("Press Ctrl+C to stop\n")
-            self.httpd.serve_forever()
-        except KeyboardInterrupt:
-            print("\n\nServer stopped.")
+            print(f"\nHTTP server starting on port {self.port}")
+            print(f"Server running at http://0.0.0.0:{self.port}/")
         except OSError as e:
-            print(f"Error starting server: {e}")
+            print(f"Error starting HTTP server on port {self.port}: {e}")
             if "Address already in use" in str(e):
                 print(f"Port {self.port} is already in use. Try a different port with --port")
+            self.httpd = None
+        
+        # Start HTTPS server (always enabled by default)
+        https_port = self.https_port if self.https_port is not None else DEFAULT_HTTPS_PORT
+        ssl_cert = self.ssl_cert
+        ssl_key = self.ssl_key
+        temp_cert_file = None
+        temp_key_file = None
+        
+        # Generate self-signed cert if not provided
+        if not ssl_cert or not ssl_key:
+            try:
+                print(f"\nGenerating self-signed SSL certificate...")
+                temp_cert_file, temp_key_file = self._generate_self_signed_cert()
+                ssl_cert = temp_cert_file
+                ssl_key = temp_key_file
+                print("Self-signed certificate generated (valid for 1 year)")
+            except ImportError:
+                print("\nWarning: 'cryptography' library not found. HTTPS disabled.")
+                print("Install it with: pip install cryptography")
+                print("Or provide --ssl-cert and --ssl-key for HTTPS")
+                self.httpsd = None
+            except Exception as e:
+                print(f"\nWarning: Failed to generate self-signed certificate: {e}")
+                print("HTTPS disabled. Provide --ssl-cert and --ssl-key for HTTPS")
+                self.httpsd = None
+        
+        # Start HTTPS server if we have cert/key
+        if ssl_cert and ssl_key:
+            try:
+                import ssl
+                self.httpsd = socketserver.TCPServer(("", https_port), handler)
+                self.httpsd.allow_reuse_address = True
+                context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+                context.load_cert_chain(ssl_cert, ssl_key)
+                self.httpsd.socket = context.wrap_socket(self.httpsd.socket, server_side=True)
+                print(f"HTTPS server starting on port {https_port}")
+                print(f"Server running at https://0.0.0.0:{https_port}/")
+                if self._temp_cert_file:
+                    print("Note: Using self-signed certificate (browsers will show security warning)")
+            except OSError as e:
+                print(f"Error starting HTTPS server on port {https_port}: {e}")
+                if "Address already in use" in str(e):
+                    print(f"Port {https_port} is already in use.")
+                self.httpsd = None
+                # Clean up temp files on error
+                if self._temp_cert_file:
+                    import os
+                    try:
+                        os.unlink(self._temp_cert_file)
+                        os.unlink(self._temp_key_file)
+                    except:
+                        pass
+                    self._temp_cert_file = None
+                    self._temp_key_file = None
+            except Exception as e:
+                print(f"Error setting up SSL: {e}")
+                self.httpsd = None
+                # Clean up temp files on error
+                if self._temp_cert_file:
+                    import os
+                    try:
+                        os.unlink(self._temp_cert_file)
+                        os.unlink(self._temp_key_file)
+                    except:
+                        pass
+                    self._temp_cert_file = None
+                    self._temp_key_file = None
+        
+        if not self.httpd and not self.httpsd:
+            print("Failed to start any server.")
+            return
+        
+        print("Press Ctrl+C to stop\n")
+        
+        # Run servers in separate threads
+        def run_http():
+            if self.httpd:
+                self.httpd.serve_forever()
+        
+        def run_https():
+            if self.httpsd:
+                self.httpsd.serve_forever()
+        
+        threads = []
+        if self.httpd:
+            http_thread = threading.Thread(target=run_http, daemon=True)
+            http_thread.start()
+            threads.append(http_thread)
+        
+        if self.httpsd:
+            https_thread = threading.Thread(target=run_https, daemon=True)
+            https_thread.start()
+            threads.append(https_thread)
+        
+        try:
+            # Keep main thread alive
+            for thread in threads:
+                thread.join()
+        except KeyboardInterrupt:
+            print("\n\nServer stopped.")
+            self.stop()
     
     def stop(self):
-        """Stop the web server."""
+        """Stop the web server(s)."""
         if self.httpd:
             self.httpd.shutdown()
             self.httpd.server_close()
+        if self.httpsd:
+            self.httpsd.shutdown()
+            self.httpsd.server_close()
 
 
 def main():

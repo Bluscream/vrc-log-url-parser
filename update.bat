@@ -1,1 +1,1 @@
-python main.py --parse --download --skip-images
+python main.py --parse --download --skip-images --server
