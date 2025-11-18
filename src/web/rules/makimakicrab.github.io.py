@@ -68,6 +68,7 @@ class MakimakicrabRule(Rule):
             new_parts = list(parts)
             
             # Create base64 encoded entries for custom IDs
+            # This is a user ID list, so only inject user IDs, not names
             for user_id in custom_ids:
                 if user_id:
                     # Encode user ID as base64
@@ -86,21 +87,6 @@ class MakimakicrabRule(Rule):
                         # Empty mode: keep first part, replace rest
                         new_parts = [new_parts[0], encoded]
                         break  # Only add first ID in empty mode
-            
-            # Also handle custom names that look like user IDs
-            for name in custom_names:
-                if name and name.startswith('usr_'):
-                    encoded = base64.b64encode(name.encode('utf-8')).decode('utf-8')
-                    if replace_mode == 'prepend':
-                        new_parts.insert(1, encoded)
-                    elif replace_mode == 'append':
-                        new_parts.append(encoded)
-                    elif replace_mode == 'inject':
-                        if len(new_parts) > 1:
-                            insert_pos = random.randint(1, len(new_parts))
-                            new_parts.insert(insert_pos, encoded)
-                        else:
-                            new_parts.append(encoded)
             
             return separator.join(new_parts)
         except Exception:

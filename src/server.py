@@ -30,7 +30,29 @@ class AssetRequestHandler(http.server.SimpleHTTPRequestHandler):
     
     def __init__(self, *args, **kwargs):
         self.server_config = kwargs.pop('server_config', {})
-        super().__init__(*args, **kwargs)
+        try:
+            super().__init__(*args, **kwargs)
+        except Exception as e:
+            # Ignore SSL errors that occur during connection setup
+            # These often happen when clients send malformed requests or try to reuse connections
+            import ssl
+            if isinstance(e, ssl.SSLError):
+                # Silently ignore SSL errors - the connection will be closed
+                return
+            raise
+    
+    def handle_one_request(self):
+        """Handle a single HTTP request, catching SSL errors."""
+        try:
+            super().handle_one_request()
+        except Exception as e:
+            # Ignore SSL errors that occur during request handling
+            # These often happen when clients send malformed requests or try to reuse connections
+            import ssl
+            if isinstance(e, ssl.SSLError):
+                # Silently ignore SSL errors - the connection will be closed
+                return
+            raise
     
     def do_GET(self):
         """Handle GET requests."""
@@ -41,6 +63,15 @@ class AssetRequestHandler(http.server.SimpleHTTPRequestHandler):
         # Remove leading slash
         if path.startswith('/'):
             path = path[1:]
+        
+        # Get Host header to determine domain
+        host = self.headers.get('Host', '')
+        if ':' in host:
+            host = host.split(':')[0]  # Remove port if present
+        
+        # Prepend domain to path if we have a host
+        if host and host not in ('localhost', '127.0.0.1', '0.0.0.0'):
+            path = f"{host}/{path}" if path else host
         
         # Check for custom response code
         respond_with = self.server_config.get('respond_with')
@@ -259,15 +290,19 @@ class AssetRequestHandler(http.server.SimpleHTTPRequestHandler):
             
             if isinstance(data, list):
                 # List of strings (usernames or IDs)
-                result = self._inject_into_list(data, custom_names, custom_ids, replace_mode)
-                return json.dumps(result, indent=2, ensure_ascii=False)
+                # Only inject if we can determine the type
+                if self._is_user_id_list(data) or self._is_name_list(data):
+                    result = self._inject_into_list(data, custom_names, custom_ids, replace_mode)
+                    return json.dumps(result, indent=2, ensure_ascii=False)
+                return content
             elif isinstance(data, dict):
                 # Dictionary - look for lists that might contain usernames/IDs
                 result = data.copy()
                 for key, value in result.items():
                     if isinstance(value, list) and value:
-                        # Check if it looks like a username/ID list
-                        if self._looks_like_user_list(value):
+                        # Check if it looks like a username/ID list and determine type
+                        # Only inject if we can determine it's a name list or ID list
+                        if self._is_user_id_list(value) or self._is_name_list(value):
                             result[key] = self._inject_into_list(value, custom_names, custom_ids, replace_mode)
                 return json.dumps(result, indent=2, ensure_ascii=False)
             else:
@@ -280,14 +315,11 @@ class AssetRequestHandler(http.server.SimpleHTTPRequestHandler):
         lines = [line.strip() for line in content.split('\n') if line.strip()]
         
         if not lines:
-            if replace_mode == 'empty':
-                return ''
-            # For empty files, just add our items
-            all_items = custom_names + custom_ids
-            return '\n'.join(all_items) + '\n'
+            # For empty files, can't determine type, so don't inject anything
+            return content
         
-        # Check if lines look like usernames/IDs
-        if self._looks_like_user_list(lines):
+        # Check if lines look like usernames/IDs and determine type
+        if self._is_user_id_list(lines) or self._is_name_list(lines):
             result = self._inject_into_list(lines, custom_names, custom_ids, replace_mode)
             return '\n'.join(result) + '\n'
         
@@ -313,20 +345,65 @@ class AssetRequestHandler(http.server.SimpleHTTPRequestHandler):
         # If most look like usernames, it's probably a user list
         return username_count > len(items[:10]) * 0.7
     
+    def _is_user_id_list(self, items: List[str]) -> bool:
+        """Check if a list primarily contains user IDs (usr_...)."""
+        if not items:
+            return False
+        
+        # Check for user ID pattern (usr_...)
+        user_id_pattern = re.compile(r'^usr_[a-f0-9-]+$', re.IGNORECASE)
+        id_count = sum(1 for item in items[:10] if user_id_pattern.match(str(item)))
+        
+        # If more than half look like IDs, it's a user ID list
+        return id_count > len(items[:10]) / 2
+    
+    def _is_name_list(self, items: List[str]) -> bool:
+        """Check if a list primarily contains usernames (not user IDs)."""
+        if not items:
+            return False
+        
+        # Check for user ID pattern (usr_...)
+        user_id_pattern = re.compile(r'^usr_[a-f0-9-]+$', re.IGNORECASE)
+        id_count = sum(1 for item in items[:10] if user_id_pattern.match(str(item)))
+        
+        # If less than half are IDs, and items look like names, it's a name list
+        if id_count <= len(items[:10]) / 2:
+            username_pattern = re.compile(r'^[a-zA-Z0-9_]{1,50}$')
+            username_count = sum(1 for item in items[:10] if username_pattern.match(str(item)))
+            return username_count > len(items[:10]) * 0.7
+        
+        return False
+    
     def _inject_into_list(self, original: List[str], custom_names: List[str], custom_ids: List[str], replace_mode: str) -> List[str]:
-        """Inject custom names/IDs into a list based on replace_mode."""
-        all_items = custom_names + custom_ids
+        """Inject custom names/IDs into a list based on replace_mode. Only injects matching types."""
+        # Determine if this is a name list or ID list
+        is_id_list = self._is_user_id_list(original)
+        is_name_list = self._is_name_list(original)
+        
+        # Determine which items to inject
+        if is_id_list:
+            # Only inject user IDs into ID lists
+            items_to_inject = custom_ids
+        elif is_name_list:
+            # Only inject names into name lists
+            items_to_inject = custom_names
+        else:
+            # Can't determine type, don't inject anything
+            return original
+        
+        if not items_to_inject:
+            return original
         
         if replace_mode == 'empty':
-            return all_items
+            return items_to_inject
         elif replace_mode == 'prepend':
-            return all_items + original
+            return items_to_inject + original
         elif replace_mode == 'append':
-            return original + all_items
+            return original + items_to_inject
         elif replace_mode == 'inject':
             # Inject at random positions
             result = original.copy()
-            for item in all_items:
+            for item in items_to_inject:
                 if result:
                     pos = random.randint(0, len(result))
                     result.insert(pos, item)
@@ -365,8 +442,53 @@ class AssetRequestHandler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(content)
     
     def log_message(self, format, *args):
-        """Override to customize logging."""
-        print(f"[{self.address_string()}] {format % args}")
+        """Override to customize logging with domain from Host header."""
+        # Get Host header for domain
+        host = self.headers.get('Host', '')
+        if ':' in host:
+            host = host.split(':')[0]  # Remove port if present
+        
+        # Determine protocol (HTTP or HTTPS)
+        try:
+            server_port = self.server.socket.getsockname()[1]
+            protocol = 'https' if server_port == 443 else 'http'
+        except (AttributeError, IndexError):
+            protocol = 'http'
+        
+        # Parse the format string and args
+        # Standard format is: '"%s" %s %s' with args: (requestline, code, size)
+        if len(args) >= 1:
+            requestline = args[0] if len(args) > 0 else ''
+            code = args[1] if len(args) > 1 else '-'
+            size = args[2] if len(args) > 2 else '-'
+            
+            # Parse requestline (format: "METHOD /path HTTP/1.1")
+            parts = requestline.split(' ', 2)
+            if len(parts) >= 3:
+                method = parts[0]
+                path = parts[1]
+                protocol_version = parts[2]
+            elif len(parts) >= 2:
+                method = parts[0]
+                path = parts[1]
+                protocol_version = 'HTTP/1.1'
+            else:
+                method = 'GET'
+                path = requestline
+                protocol_version = 'HTTP/1.1'
+            
+            # Build full URL with domain
+            if host and host not in ('localhost', '127.0.0.1', '0.0.0.0'):
+                full_url = f"{protocol}://{host}{path}"
+            else:
+                full_url = path
+            
+            # Log in the requested format
+            client_ip = self.address_string()
+            print(f'[{client_ip}] "{method} {full_url} {protocol_version}" {code} -')
+        else:
+            # Fallback to default logging if format is unexpected
+            super().log_message(format, *args)
 
 
 class AssetServer:
@@ -443,6 +565,8 @@ class AssetServer:
         Returns:
             Dictionary mapping file paths (as strings) to original URLs
         """
+        EXCLUDED_DOMAINS = {'api.github.com', 'assets.vrchat.com', 'www.youtube.com', 'i.imgur.com'}
+        
         url_map = {}
         
         if not self.worlds_file.exists():
@@ -462,6 +586,14 @@ class AssetServer:
                 
                 # Add string URLs
                 for asset in world.strings:
+                    # Skip excluded domains
+                    try:
+                        parsed = urlparse(asset.url)
+                        if parsed.netloc in EXCLUDED_DOMAINS:
+                            continue
+                    except Exception:
+                        pass
+                    
                     file_path = get_file_path_from_url(asset.url, self.base_dir)
                     # Normalize path for consistent matching
                     try:
@@ -474,6 +606,14 @@ class AssetServer:
                 
                 # Add image URLs
                 for asset in world.images:
+                    # Skip excluded domains
+                    try:
+                        parsed = urlparse(asset.url)
+                        if parsed.netloc in EXCLUDED_DOMAINS:
+                            continue
+                    except Exception:
+                        pass
+                    
                     file_path = get_file_path_from_url(asset.url, self.base_dir)
                     # Normalize path for consistent matching
                     try:
@@ -488,6 +628,24 @@ class AssetServer:
             print(f"Warning: Could not build URL map from {self.worlds_file}: {e}")
         
         return url_map
+    
+    def _get_domains(self) -> set[str]:
+        """
+        Extract all unique domains from the URL map.
+        
+        Returns:
+            Set of domain names (excluding api.github.com and assets.vrchat.com)
+        """
+        EXCLUDED_DOMAINS = {'api.github.com', 'assets.vrchat.com', 'www.youtube.com', 'i.imgur.com'}
+        domains = set()
+        for url in self.server_config.get('url_map', {}).values():
+            try:
+                parsed = urlparse(url)
+                if parsed.netloc and parsed.netloc not in EXCLUDED_DOMAINS:
+                    domains.add(parsed.netloc)
+            except Exception:
+                pass
+        return domains
     
     def _generate_self_signed_cert(self) -> tuple[str, str]:
         """
@@ -583,6 +741,19 @@ class AssetServer:
         print(f"Serving files from: {self.base_dir.absolute()}")
         print(f"URL mapping: {len(self.server_config['url_map'])} URLs loaded")
         print("Fetching from original URLs first (1s timeout), falling back to local copies")
+        
+        # Print hosts file entries
+        domains = sorted(self._get_domains())
+        if domains:
+            print("\n" + "=" * 60)
+            print("Add this line to your hosts file (%WINDIR%\\System32\\drivers\\etc\\hosts):")
+            print("=" * 60)
+            domains_line = "127.0.0.1 " + " ".join(domains)
+            print(domains_line)
+            print("=" * 60)
+            print("After adding, flush DNS cache: ipconfig /flushdns")
+            print("For HTTPS, accept the self-signed certificate warning in your browser")
+            print("=" * 60 + "\n")
         if self.server_config['respond_with']:
             print(f"All requests will respond with HTTP {self.server_config['respond_with']}")
         if self.server_config['black_pixel']:

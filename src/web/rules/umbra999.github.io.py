@@ -81,6 +81,7 @@ class Umbra999Rule(Rule):
                 existing_entries.append(line)
         
         # Create new entries for custom IDs
+        # This is a user ID list, so only inject user IDs, not names
         new_entries = []
         for user_id in custom_ids:
             if user_id:
@@ -90,14 +91,6 @@ class Umbra999Rule(Rule):
                 elif is_permissions:
                     # For permissions, use level 3 (highest)
                     new_entries.append(f"{user_id};3")
-        
-        # Also add custom names as IDs if they look like user IDs
-        for name in custom_names:
-            if name and name.startswith('usr_'):
-                if is_tags:
-                    new_entries.append(f"{name};<color=#FFD700>VIP</color>")
-                elif is_permissions:
-                    new_entries.append(f"{name};3")
         
         # Process based on replace_mode
         if replace_mode == 'empty':

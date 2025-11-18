@@ -68,6 +68,21 @@ class Mattshark89Rule(Rule):
         if not isinstance(contributors, list):
             return content
         
+        # Determine if this is a name list or ID list
+        import re
+        user_id_pattern = re.compile(r'^usr_[a-f0-9-]+$', re.IGNORECASE)
+        id_count = sum(1 for item in contributors[:10] if user_id_pattern.match(str(item)))
+        is_id_list = id_count > len(contributors[:10]) / 2 if contributors else False
+        
+        # Determine which items to inject
+        if is_id_list:
+            items_to_inject = custom_ids
+        else:
+            items_to_inject = custom_names
+        
+        if not items_to_inject:
+            return content
+        
         # Process based on replace_mode
         if replace_mode == 'empty':
             new_contributors = []
@@ -80,37 +95,21 @@ class Mattshark89Rule(Rule):
         else:
             new_contributors = list(contributors)
         
-        # Add custom names
-        for name in custom_names:
-            if name:
+        # Add items (only names or only IDs, depending on list type)
+        for item in items_to_inject:
+            if item:
                 if replace_mode == 'prepend':
-                    new_contributors.insert(0, name)
+                    new_contributors.insert(0, item)
                 elif replace_mode == 'append':
-                    new_contributors.append(name)
+                    new_contributors.append(item)
                 elif replace_mode == 'inject':
                     if new_contributors:
                         insert_pos = random.randint(0, len(new_contributors))
-                        new_contributors.insert(insert_pos, name)
+                        new_contributors.insert(insert_pos, item)
                     else:
-                        new_contributors.append(name)
+                        new_contributors.append(item)
                 elif replace_mode == 'empty':
-                    new_contributors.append(name)
-        
-        # Add custom IDs (treat as names)
-        for user_id in custom_ids:
-            if user_id:
-                if replace_mode == 'prepend':
-                    new_contributors.insert(0, user_id)
-                elif replace_mode == 'append':
-                    new_contributors.append(user_id)
-                elif replace_mode == 'inject':
-                    if new_contributors:
-                        insert_pos = random.randint(0, len(new_contributors))
-                        new_contributors.insert(insert_pos, user_id)
-                    else:
-                        new_contributors.append(user_id)
-                elif replace_mode == 'empty':
-                    new_contributors.append(user_id)
+                    new_contributors.append(item)
         
         # Update the data
         if 'Contributers' in data:

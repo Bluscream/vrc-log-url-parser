@@ -88,6 +88,7 @@ class Zigg0rRule(Rule):
             new_supporter_lines = filtered_supporter_lines.copy()
         
         # Add custom names as top tier (rank 30)
+        # This is a name list, so only inject names, not user IDs
         for name in custom_names:
             if name:
                 new_line = f"{name},30"
@@ -97,24 +98,6 @@ class Zigg0rRule(Rule):
                     new_supporter_lines.append(new_line)
                 elif replace_mode == 'inject':
                     # Inject at random position
-                    import random
-                    if new_supporter_lines:
-                        pos = random.randint(0, len(new_supporter_lines))
-                        new_supporter_lines.insert(pos, new_line)
-                    else:
-                        new_supporter_lines.append(new_line)
-                elif replace_mode == 'empty':
-                    new_supporter_lines.append(new_line)
-        
-        # Add custom IDs (treat as names for this format)
-        for user_id in custom_ids:
-            if user_id:
-                new_line = f"{user_id},30"
-                if replace_mode == 'prepend':
-                    new_supporter_lines.insert(0, new_line)
-                elif replace_mode == 'append':
-                    new_supporter_lines.append(new_line)
-                elif replace_mode == 'inject':
                     import random
                     if new_supporter_lines:
                         pos = random.randint(0, len(new_supporter_lines))
