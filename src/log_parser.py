@@ -4,15 +4,21 @@ Reads output_log_*.txt files and extracts world IDs, names, string URLs, and ima
 """
 
 import re
-import json
 from pathlib import Path
 from typing import Dict, List, Optional
 
 from .utils import convert_timestamp
 from .classes import World
+from .config import ParserConfig, default_config
 
-# Directory containing VRChat log files
-LOG_DIR = r"C:\Users\Bluscream\AppData\LocalLow\VRChat\VRChat"
+
+# Regex patterns compiled at module level for performance
+TIMESTAMP_PATTERN = re.compile(r'^(\d{4}\.\d{2}\.\d{2} \d{2}:\d{2}:\d{2})')
+WORLD_UNPACK_PATTERN = re.compile(r'Unpacking World \((wrld_[a-f0-9-]+)\)')
+WORLD_JOIN_PATTERN = re.compile(r'Joining (wrld_[a-f0-9-]+):(.+)')
+WORLD_NAME_PATTERN = re.compile(r'Entering Room: (.+)')
+STRING_URL_PATTERN = re.compile(r"\[String Download\] Attempting to load String from URL '([^']+)'")
+IMAGE_URL_PATTERN = re.compile(r"\[Image Download\] Attempting to load image from URL '([^']+)'")
 
 
 class LogParser:
@@ -20,14 +26,15 @@ class LogParser:
     Parser for VRChat log files.
     """
     
-    def __init__(self, log_dir: str = LOG_DIR):
+    def __init__(self, config: ParserConfig | None = None):
         """
         Initialize the log parser.
         
         Args:
-            log_dir: Directory containing VRChat log files
+            config: Parser configuration (uses default if not provided)
         """
-        self.log_dir = Path(log_dir)
+        self.config = config or default_config.parser
+        self.log_dir = self.config.log_dir
     
     def parse_log_file(
         self,
@@ -46,91 +53,120 @@ class LogParser:
         Returns a dictionary mapping world IDs to World instances.
         """
         worlds: Dict[str, World] = {}
-        
-        current_world_id = None
+        current_world_id: str | None = None
         file_name = file_path.name
-        
-        # Regex patterns
-        timestamp_pattern = re.compile(r'^(\d{4}\.\d{2}\.\d{2} \d{2}:\d{2}:\d{2})')
-        world_unpack_pattern = re.compile(r'Unpacking World \((wrld_[a-f0-9-]+)\)')
-        world_join_pattern = re.compile(r'Joining (wrld_[a-f0-9-]+):(.+)')
-        world_name_pattern = re.compile(r'Entering Room: (.+)')
-        string_url_pattern = re.compile(r"\[String Download\] Attempting to load String from URL '([^']+)'")
-        image_url_pattern = re.compile(r"\[Image Download\] Attempting to load image from URL '([^']+)'")
         
         try:
             with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
                 for line_num, line in enumerate(f, start=1):
-                    # Extract timestamp from line start
-                    timestamp_match = timestamp_pattern.match(line)
-                    timestamp_raw = timestamp_match.group(1) if timestamp_match else ""
-                    timestamp = convert_timestamp(timestamp_raw) if timestamp_raw else ""
-                    
-                    # Check for world unpacking
-                    match = world_unpack_pattern.search(line)
-                    if match:
-                        current_world_id = match.group(1)
-                        if current_world_id not in worlds:
-                            worlds[current_world_id] = World(
-                                id=current_world_id,
-                                timestamp=timestamp,
-                                source=f"{file_name}:{line_num}"
-                            )
-                        # Update timestamp if this is the first encounter
-                        elif not worlds[current_world_id].timestamp:
-                            worlds[current_world_id].timestamp = timestamp
-                            worlds[current_world_id].source = f"{file_name}:{line_num}"
-                        continue
-                    
-                    # Check for world joining (alternative way to detect world ID)
-                    match = world_join_pattern.search(line)
-                    if match:
-                        current_world_id = match.group(1)
-                        instance_id = match.group(2).strip()
-                        
-                        if current_world_id not in worlds:
-                            worlds[current_world_id] = World(
-                                id=current_world_id,
-                                timestamp=timestamp,
-                                instance=instance_id,
-                                source=f"{file_name}:{line_num}"
-                            )
-                        else:
-                            # Update timestamp and instance if this is the first encounter
-                            if not worlds[current_world_id].timestamp:
-                                worlds[current_world_id].timestamp = timestamp
-                                worlds[current_world_id].source = f"{file_name}:{line_num}"
-                            if not worlds[current_world_id].instance:
-                                worlds[current_world_id].instance = instance_id
-                        continue
-                    
-                    # Check for world name
-                    match = world_name_pattern.search(line)
-                    if match and current_world_id:
-                        if not worlds[current_world_id].name:
-                            worlds[current_world_id].name = match.group(1)
-                        continue
-                    
-                    # Check for string URL
-                    if not skip_strings:
-                        match = string_url_pattern.search(line)
-                        if match and current_world_id:
-                            url = match.group(1)
-                            worlds[current_world_id].add_string_url(url)
-                            continue
-                    
-                    # Check for image URL
-                    if not skip_images:
-                        match = image_url_pattern.search(line)
-                        if match and current_world_id:
-                            url = match.group(1)
-                            worlds[current_world_id].add_image_url(url)
-                            continue
-                        
+                    timestamp = self._extract_timestamp(line)
+                    current_world_id = self._process_line(
+                        line, line_num, file_name, worlds, current_world_id, 
+                        timestamp, skip_strings, skip_images
+                    )
         except Exception as e:
             print(f"Error reading {file_path}: {e}")
         
         return worlds
+    
+    @staticmethod
+    def _extract_timestamp(line: str) -> str:
+        """Extract and convert timestamp from log line."""
+        match = TIMESTAMP_PATTERN.match(line)
+        if match:
+            return convert_timestamp(match.group(1)) or ""
+        return ""
+    
+    def _process_line(
+        self,
+        line: str,
+        line_num: int,
+        file_name: str,
+        worlds: Dict[str, World],
+        current_world_id: str | None,
+        timestamp: str,
+        skip_strings: bool,
+        skip_images: bool
+    ) -> str | None:
+        """Process a single log line and return updated current_world_id."""
+        # Check for world unpacking
+        if match := WORLD_UNPACK_PATTERN.search(line):
+            world_id = match.group(1)
+            self._handle_world_unpack(worlds, world_id, timestamp, file_name, line_num)
+            return world_id
+        
+        # Check for world joining
+        if match := WORLD_JOIN_PATTERN.search(line):
+            world_id = match.group(1)
+            instance_id = match.group(2).strip()
+            self._handle_world_join(worlds, world_id, instance_id, timestamp, file_name, line_num)
+            return world_id
+        
+        # Check for world name
+        if current_world_id and (match := WORLD_NAME_PATTERN.search(line)):
+            self._handle_world_name(worlds, current_world_id, match.group(1))
+            return current_world_id
+        
+        # Check for string URL
+        if not skip_strings and current_world_id and (match := STRING_URL_PATTERN.search(line)):
+            worlds[current_world_id].add_string_url(match.group(1))
+            return current_world_id
+        
+        # Check for image URL
+        if not skip_images and current_world_id and (match := IMAGE_URL_PATTERN.search(line)):
+            worlds[current_world_id].add_image_url(match.group(1))
+            return current_world_id
+        
+        return current_world_id
+    
+    @staticmethod
+    def _handle_world_unpack(
+        worlds: Dict[str, World],
+        world_id: str,
+        timestamp: str,
+        file_name: str,
+        line_num: int
+    ) -> None:
+        """Handle world unpacking event."""
+        if world_id not in worlds:
+            worlds[world_id] = World(
+                id=world_id,
+                timestamp=timestamp,
+                source=f"{file_name}:{line_num}"
+            )
+        elif not worlds[world_id].timestamp:
+            worlds[world_id].timestamp = timestamp
+            worlds[world_id].source = f"{file_name}:{line_num}"
+    
+    @staticmethod
+    def _handle_world_join(
+        worlds: Dict[str, World],
+        world_id: str,
+        instance_id: str,
+        timestamp: str,
+        file_name: str,
+        line_num: int
+    ) -> None:
+        """Handle world join event."""
+        if world_id not in worlds:
+            worlds[world_id] = World(
+                id=world_id,
+                timestamp=timestamp,
+                instance=instance_id,
+                source=f"{file_name}:{line_num}"
+            )
+        else:
+            if not worlds[world_id].timestamp:
+                worlds[world_id].timestamp = timestamp
+                worlds[world_id].source = f"{file_name}:{line_num}"
+            if not worlds[world_id].instance:
+                worlds[world_id].instance = instance_id
+    
+    @staticmethod
+    def _handle_world_name(worlds: Dict[str, World], world_id: str, name: str) -> None:
+        """Handle world name discovery."""
+        if world_id in worlds and not worlds[world_id].name:
+            worlds[world_id].name = name
     
     def run(
         self,
@@ -216,20 +252,15 @@ class LogParser:
         return result
 
 
-def main():
+def main() -> None:
     """Main function for standalone execution."""
+    from .storage import save_worlds
+    
     parser = LogParser()
     worlds = parser.run()
     
-    # Save to file
-    output_file = Path("worlds.json")
-    result_data = [world.to_dict() for world in worlds]
-    result_data.sort(key=lambda x: x.get("id", ""))
-    
-    with open(output_file, 'w', encoding='utf-8') as f:
-        json.dump(result_data, f, indent=4, ensure_ascii=False)
-    
-    print(f"Output written to: {output_file.absolute()}")
+    save_worlds(default_config.parser.worlds_file, worlds)
+    print(f"Output written to: {default_config.parser.worlds_file.absolute()}")
 
 
 if __name__ == "__main__":

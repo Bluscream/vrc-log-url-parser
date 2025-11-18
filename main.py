@@ -4,62 +4,13 @@ Main entry point for VRChat log parser and asset downloader.
 """
 
 import argparse
-import json
-import sys
 from pathlib import Path
-from typing import List, Optional
-
-# Add src to path for imports
-sys.path.insert(0, str(Path(__file__).parent))
 
 from src.log_parser import LogParser
 from src.downloader import Downloader
 from src.server import AssetServer
-from src.classes import World
-
-WORLDS_FILE = "worlds.json"
-
-
-def load_worlds(file_path: Path) -> List[World]:
-    """
-    Load worlds from JSON file.
-    
-    Args:
-        file_path: Path to worlds.json file
-        
-    Returns:
-        List of World instances
-    """
-    if not file_path.exists():
-        return []
-    
-    try:
-        with open(file_path, 'r', encoding='utf-8') as f:
-            data = json.load(f)
-        
-        if not isinstance(data, list):
-            raise ValueError(f"Expected list, got {type(data).__name__}")
-        
-        worlds = [World.from_dict(world_data) for world_data in data]
-        return worlds
-    except Exception as e:
-        print(f"Warning: Could not load {file_path}: {e}")
-        return []
-
-
-def save_worlds(file_path: Path, worlds: List[World]) -> None:
-    """
-    Save worlds to JSON file.
-    
-    Args:
-        file_path: Path to worlds.json file
-        worlds: List of World instances
-    """
-    result_data = [world.to_dict() for world in worlds]
-    result_data.sort(key=lambda x: x.get("id", ""))
-    
-    with open(file_path, 'w', encoding='utf-8') as f:
-        json.dump(result_data, f, indent=4, ensure_ascii=False)
+from src.storage import load_worlds, save_worlds
+from src.config import default_config
 
 
 def main():
@@ -192,11 +143,14 @@ Examples:
     do_download = args.download or (not args.parse and not args.download and not args.server)
     
     # Load existing worlds
-    worlds_file = Path(WORLDS_FILE)
-    worlds = load_worlds(worlds_file)
-    
-    if worlds:
-        print(f"Loaded {len(worlds)} existing world(s) from {WORLDS_FILE}")
+    worlds_file = default_config.parser.worlds_file
+    try:
+        worlds = load_worlds(worlds_file)
+        if worlds:
+            print(f"Loaded {len(worlds)} existing world(s) from {worlds_file}")
+    except Exception as e:
+        print(f"Warning: {e}")
+        worlds = []
     
     # Parse logs
     if do_parse:
