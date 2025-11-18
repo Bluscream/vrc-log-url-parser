@@ -155,7 +155,7 @@ class World:
         if url and not any(asset.url == url for asset in self.images):
             self.images.append(AssetUrl(url=url))
     
-    def update_string_metadata(self, url: str, code: int, content_type: str) -> None:
+    def update_string_metadata(self, url: str, code: int, content_type: str, requires_vrc_headers: bool = False) -> None:
         """
         Update metadata for a string URL.
         
@@ -163,13 +163,14 @@ class World:
             url: URL to update
             code: HTTP status code
             content_type: Content type
+            requires_vrc_headers: Whether this URL requires VRC/Unity headers
         """
         for asset in self.strings:
             if asset.url == url:
-                asset.update(code, content_type)
+                asset.update(code, content_type, requires_vrc_headers)
                 break
     
-    def update_image_metadata(self, url: str, code: int, content_type: str) -> None:
+    def update_image_metadata(self, url: str, code: int, content_type: str, requires_vrc_headers: bool = False) -> None:
         """
         Update metadata for an image URL.
         
@@ -177,10 +178,11 @@ class World:
             url: URL to update
             code: HTTP status code
             content_type: Content type
+            requires_vrc_headers: Whether this URL requires VRC/Unity headers
         """
         for asset in self.images:
             if asset.url == url:
-                asset.update(code, content_type)
+                asset.update(code, content_type, requires_vrc_headers)
                 break
     
     def get_all_string_urls(self) -> list[str]:

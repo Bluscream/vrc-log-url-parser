@@ -175,8 +175,12 @@ class LogParser:
             print(f"Processing {log_file.name}...")
             worlds = self.parse_log_file(log_file, skip_strings=skip_strings, skip_images=skip_images)
             
-            # Merge results
+            # Merge results and track counts
             for world_id, world in worlds.items():
+                # Count strings and images found in this log file
+                string_count = len(world.strings)
+                image_count = len(world.images)
+                
                 if world_id not in all_worlds:
                     # First time seeing this world - create new World instance
                     all_worlds[world_id] = World(
@@ -190,7 +194,17 @@ class LogParser:
                     )
                 else:
                     # World already exists - merge it
+                    # Get counts before merge to show what was added
+                    old_string_count = len(all_worlds[world_id].strings)
+                    old_image_count = len(all_worlds[world_id].images)
                     all_worlds[world_id].merge(world)
+                    # Calculate new counts after merge
+                    string_count = len(all_worlds[world_id].strings) - old_string_count
+                    image_count = len(all_worlds[world_id].images) - old_image_count
+                
+                # Print counts for this world
+                if string_count > 0 or image_count > 0:
+                    print(f"  Found {string_count} strings, {image_count} images for world {world_id}")
         
         # Convert back to list
         result = [world for world_id, world in all_worlds.items() if world_id]

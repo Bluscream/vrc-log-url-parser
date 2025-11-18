@@ -34,6 +34,13 @@ class Downloader:
         """
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(exist_ok=True)
+        # Headers matching Unity WebRequest format
+        self.headers = {
+            'User-Agent': 'UnityPlayer/2022.3.22f1-DWR (UnityWebRequest/1.0, libcurl/8.5.0-DEV)',
+            'Accept': '*/*',
+            'Accept-Encoding': 'deflate, gzip',
+            'X-Unity-Version': '2022.3.22f1-DWR'
+        }
     
     def download_file(self, url: str, output_path: Path, is_string: bool = False, skip_existing: bool = False) -> Dict[str, any]:
         """
@@ -45,13 +52,14 @@ class Downloader:
             is_string: Whether this is a string/text file
             skip_existing: If True, skip download if file already exists
         
-        Returns dict with 'success' (bool), 'code' (int), 'content_type' (str), 'error' (str)
+        Returns dict with 'success' (bool), 'code' (int), 'content_type' (str), 'error' (str), 'requires_vrc_headers' (bool)
         """
         result = {
             "success": False,
             "code": 0,
             "content_type": "",
-            "error": None
+            "error": None,
+            "requires_vrc_headers": False
         }
         
         # Create parent directories
@@ -71,14 +79,14 @@ class Downloader:
                 result["content_type"] = "text/plain"
             return result
         
-        # Download with retries
+        # Try downloading without headers first
+        first_attempt_failed = False
+        first_error = None
+        
         for attempt in range(MAX_RETRIES):
             try:
-                headers = {
-                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-                }
-                
-                response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT, stream=True)
+                # Try without custom headers first
+                response = requests.get(url, headers={}, timeout=REQUEST_TIMEOUT, stream=True)
                 result["code"] = response.status_code
                 result["content_type"] = response.headers.get('Content-Type', '').split(';')[0].strip()
                 
@@ -99,20 +107,65 @@ class Downloader:
                 file_size = output_path.stat().st_size
                 print(f"  [OK] Downloaded: {output_path.relative_to(self.output_dir)} ({file_size:,} bytes)")
                 result["success"] = True
+                result["requires_vrc_headers"] = False
                 return result
                 
             except requests.exceptions.RequestException as e:
+                first_attempt_failed = True
+                first_error = e
                 if attempt < MAX_RETRIES - 1:
-                    print(f"  [RETRY {attempt + 1}/{MAX_RETRIES}] Error downloading {url}: {e}")
                     time.sleep(REQUEST_DELAY * (attempt + 1))  # Exponential backoff
                 else:
-                    print(f"  [FAIL] Error downloading {url}: {e}")
+                    # All retries failed without headers, try with headers
+                    break
+            except Exception as e:
+                first_attempt_failed = True
+                first_error = e
+                if attempt < MAX_RETRIES - 1:
+                    time.sleep(REQUEST_DELAY * (attempt + 1))
+                else:
+                    break
+        
+        # If first attempt failed, try with VRC headers
+        if first_attempt_failed:
+            for attempt in range(MAX_RETRIES):
+                try:
+                    response = requests.get(url, headers=self.headers, timeout=REQUEST_TIMEOUT, stream=True)
+                    result["code"] = response.status_code
+                    result["content_type"] = response.headers.get('Content-Type', '').split(';')[0].strip()
+                    
+                    response.raise_for_status()
+                    
+                    # Determine if we should save as text or binary
+                    content_type_lower = result["content_type"].lower()
+                    is_text = is_string or 'text' in content_type_lower or 'json' in content_type_lower or 'xml' in content_type_lower
+                    
+                    if is_text:
+                        # Save as text (UTF-8)
+                        content = response.text
+                        output_path.write_text(content, encoding='utf-8')
+                    else:
+                        # Save as binary
+                        output_path.write_bytes(response.content)
+                    
+                    file_size = output_path.stat().st_size
+                    print(f"  [OK] Downloaded (with VRC headers): {output_path.relative_to(self.output_dir)} ({file_size:,} bytes)")
+                    result["success"] = True
+                    result["requires_vrc_headers"] = True
+                    return result
+                    
+                except requests.exceptions.RequestException as e:
+                    if attempt < MAX_RETRIES - 1:
+                        print(f"  [RETRY {attempt + 1}/{MAX_RETRIES}] Error downloading {url} (with headers): {e}")
+                        time.sleep(REQUEST_DELAY * (attempt + 1))  # Exponential backoff
+                    else:
+                        print(f"  [FAIL] Error downloading {url}: {first_error} (without headers), {e} (with headers)")
+                        result["error"] = str(e)
+                        return result
+                except Exception as e:
+                    print(f"  [FAIL] Unexpected error downloading {url}: {e}")
                     result["error"] = str(e)
                     return result
-            except Exception as e:
-                print(f"  [FAIL] Unexpected error downloading {url}: {e}")
-                result["error"] = str(e)
-                return result
         
         return result
     
@@ -170,7 +223,7 @@ class Downloader:
                 
                 # Update World instances with download metadata
                 for world in worlds:
-                    world.update_string_metadata(url, result["code"], result["content_type"])
+                    world.update_string_metadata(url, result["code"], result["content_type"], result.get("requires_vrc_headers", False))
                 
                 if result["success"]:
                     string_success += 1
@@ -198,7 +251,7 @@ class Downloader:
                 
                 # Update World instances with download metadata
                 for world in worlds:
-                    world.update_image_metadata(url, result["code"], result["content_type"])
+                    world.update_image_metadata(url, result["code"], result["content_type"], result.get("requires_vrc_headers", False))
                 
                 if result["success"]:
                     image_success += 1

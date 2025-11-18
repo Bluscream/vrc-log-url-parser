@@ -14,7 +14,8 @@ class AssetUrl:
         self,
         url: str,
         code: Optional[int] = None,
-        content_type: Optional[str] = None
+        content_type: Optional[str] = None,
+        requires_vrc_headers: bool = False
     ):
         """
         Initialize an AssetUrl instance.
@@ -23,10 +24,12 @@ class AssetUrl:
             url: The URL of the asset
             code: HTTP status code from download (None if not downloaded yet)
             content_type: Content type from response headers (None if not downloaded yet)
+            requires_vrc_headers: Whether this URL requires VRC/Unity headers to download
         """
         self.url = url
         self.code = code
         self.content_type = content_type
+        self.requires_vrc_headers = requires_vrc_headers
     
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'AssetUrl':
@@ -42,7 +45,8 @@ class AssetUrl:
         return cls(
             url=data.get("url", ""),
             code=data.get("code"),
-            content_type=data.get("content_type")
+            content_type=data.get("content_type"),
+            requires_vrc_headers=data.get("requires_vrc_headers", False)
         )
     
     def to_dict(self) -> Dict[str, Any]:
@@ -57,18 +61,22 @@ class AssetUrl:
             result["code"] = self.code
         if self.content_type is not None:
             result["content_type"] = self.content_type
+        if self.requires_vrc_headers:
+            result["requires_vrc_headers"] = True
         return result
     
-    def update(self, code: int, content_type: str) -> None:
+    def update(self, code: int, content_type: str, requires_vrc_headers: bool = False) -> None:
         """
         Update the metadata with download information.
         
         Args:
             code: HTTP status code
             content_type: Content type
+            requires_vrc_headers: Whether this URL requires VRC/Unity headers
         """
         self.code = code
         self.content_type = content_type
+        self.requires_vrc_headers = requires_vrc_headers
     
     def is_downloaded(self) -> bool:
         """
