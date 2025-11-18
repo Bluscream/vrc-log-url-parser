@@ -13,7 +13,9 @@
         "name": "Club Neon",
         "strings": [
             {
-                "url": "https://gist.githubusercontent.com/ModerateWinGuy/d9eade715c1a8b260c7d5a0a2097668e/raw"
+                "url": "https://gist.githubusercontent.com/ModerateWinGuy/d9eade715c1a8b260c7d5a0a2097668e/raw",
+                "code": 200,
+                "content_type": "text/plain"
             }
         ],
         "images": [],
@@ -27,105 +29,136 @@
         "strings": [
             {
                 "url": "https://data.vr-m.net/v2/0196028a-8281-7aef-9049-b2420c91ace8",
-                "code": 400,
-                "content_type": "application/json"
+                "code": 200,
+                "content_type": "text/plain",
+                "requires_vrc_headers": true
             },
             {
                 "url": "https://vr-m.net/0/is/c/",
                 "code": 200,
-                "content_type": "text/plain"
+                "content_type": "application/json"
             },
             {
                 "url": "https://vr-m.net/0/is/ic/",
                 "code": 200,
-                "content_type": "text/plain"
+                "content_type": "application/json"
             },
             {
                 "url": "https://vr-m.net/0/is/j/100",
-                "code": 200,
-                "content_type": "application/json"
+                "code": 404,
+                "content_type": "text/plain"
             },
             {
                 "url": "https://vr-m.net/0/is/j/106",
-                "code": 200,
-                "content_type": "application/json"
+                "code": 404,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://vr-m.net/0/is/j/158"
+                "url": "https://vr-m.net/0/is/j/158",
+                "code": 404,
+                "content_type": "text/plain"
             },
             {
                 "url": "https://vr-m.net/0/is/j/25",
-                "code": 200,
+                "code": 404,
                 "content_type": "text/plain"
             },
             {
                 "url": "https://vr-m.net/0/keepAlive",
                 "code": 200,
-                "content_type": "text/plain"
+                "content_type": "application/json"
             },
             {
                 "url": "https://vr-m.net/0/rmet?r=0",
                 "code": 200,
-                "content_type": "text/plain"
+                "content_type": ""
             },
             {
                 "url": "https://vr-m.net/0/rmet?r=27",
                 "code": 200,
-                "content_type": "text/plain"
+                "content_type": ""
             },
             {
                 "url": "https://vr-m.net/3/is/j/9",
-                "code": 404,
-                "content_type": "text/plain"
+                "code": 200,
+                "content_type": "application/json"
             },
             {
                 "url": "https://vr-m.net/join",
                 "code": 200,
-                "content_type": "text/plain"
+                "content_type": "application/json"
             }
         ],
         "images": [
             {
-                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/0/0"
+                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/0/0",
+                "code": 200,
+                "content_type": "image/webp"
             },
             {
-                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/0/1"
+                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/0/1",
+                "code": 200,
+                "content_type": "image/webp"
             },
             {
-                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/0/2"
+                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/0/2",
+                "code": 200,
+                "content_type": "image/webp"
             },
             {
-                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/0/3"
+                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/0/3",
+                "code": 200,
+                "content_type": "image/webp"
             },
             {
-                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/0/4"
+                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/0/4",
+                "code": 200,
+                "content_type": "image/webp"
             },
             {
-                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/0/5"
+                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/0/5",
+                "code": 200,
+                "content_type": "image/webp"
             },
             {
-                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/0/6"
+                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/0/6",
+                "code": 200,
+                "content_type": "image/webp"
             },
             {
-                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/1/0"
+                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/1/0",
+                "code": 200,
+                "content_type": "image/webp"
             },
             {
-                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/1/1"
+                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/1/1",
+                "code": 200,
+                "content_type": "image/webp"
             },
             {
-                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/1/2"
+                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/1/2",
+                "code": 200,
+                "content_type": "image/webp"
             },
             {
-                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/1/3"
+                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/1/3",
+                "code": 200,
+                "content_type": "image/webp"
             },
             {
-                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/1/4"
+                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/1/4",
+                "code": 200,
+                "content_type": "image/webp"
             },
             {
-                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/1/5"
+                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/1/5",
+                "code": 200,
+                "content_type": "image/webp"
             },
             {
-                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/1/6"
+                "url": "https://data.vr-m.net/atlas/0196028a-8281-7aef-9049-b2420c91ace8/1/6",
+                "code": 200,
+                "content_type": "image/webp"
             }
         ],
         "timestamp": "2025-11-17T01:55:43",
@@ -137,27 +170,45 @@
         "name": "Drinking planet v3",
         "strings": [
             {
-                "url": "https://gist.githubusercontent.com/riesensika/83da7e9a22eaafd7e51bbbe677f905c4/raw"
+                "url": "https://gist.githubusercontent.com/riesensika/83da7e9a22eaafd7e51bbbe677f905c4/raw",
+                "code": 200,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://raw.githubusercontent.com/ureishi/yttl-data/v2/yttl.txt"
+                "url": "https://raw.githubusercontent.com/ureishi/yttl-data/v2/yttl.txt",
+                "code": 200,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://www.youtube.com/watch?v=jWXsSwAMSHA"
+                "url": "https://www.youtube.com/watch?v=jWXsSwAMSHA",
+                "code": 200,
+                "content_type": "text/html"
             }
         ],
         "images": [
             {
-                "url": "https://i.imgur.com/0SWvsBc.png"
+                "url": "https://i.imgur.com/0SWvsBc.png",
+                "code": 200,
+                "content_type": "image/png",
+                "requires_vrc_headers": true
             },
             {
-                "url": "https://i.imgur.com/E1jAh5N.jpg"
+                "url": "https://i.imgur.com/E1jAh5N.jpg",
+                "code": 200,
+                "content_type": "image/jpeg",
+                "requires_vrc_headers": true
             },
             {
-                "url": "https://i.imgur.com/FI7yqpB.png"
+                "url": "https://i.imgur.com/FI7yqpB.png",
+                "code": 200,
+                "content_type": "image/png",
+                "requires_vrc_headers": true
             },
             {
-                "url": "https://i.imgur.com/nrFKIKR.png"
+                "url": "https://i.imgur.com/nrFKIKR.png",
+                "code": 200,
+                "content_type": "image/png",
+                "requires_vrc_headers": true
             }
         ],
         "timestamp": "2025-11-17T22:32:02",
@@ -170,34 +221,54 @@
         "strings": [],
         "images": [
             {
-                "url": "https://vrcdownloads.b-cdn.net/bilder/IMG_0499c.jpg"
+                "url": "https://vrcdownloads.b-cdn.net/bilder/IMG_0499c.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             },
             {
-                "url": "https://vrcdownloads.b-cdn.net/bilder/atamiel1.png"
+                "url": "https://vrcdownloads.b-cdn.net/bilder/atamiel1.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrcdownloads.b-cdn.net/bilder/cutevr.png"
+                "url": "https://vrcdownloads.b-cdn.net/bilder/cutevr.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrcdownloads.b-cdn.net/bilder/kitsune.png"
+                "url": "https://vrcdownloads.b-cdn.net/bilder/kitsune.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrcdownloads.b-cdn.net/bilder/me.png"
+                "url": "https://vrcdownloads.b-cdn.net/bilder/me.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrcdownloads.b-cdn.net/bilder/melone2.png"
+                "url": "https://vrcdownloads.b-cdn.net/bilder/melone2.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrcdownloads.b-cdn.net/bilder/new.png"
+                "url": "https://vrcdownloads.b-cdn.net/bilder/new.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrcdownloads.b-cdn.net/bilder/sirdevil.png"
+                "url": "https://vrcdownloads.b-cdn.net/bilder/sirdevil.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrcdownloads.b-cdn.net/bilder/sirdevil2.png"
+                "url": "https://vrcdownloads.b-cdn.net/bilder/sirdevil2.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrcdownloads.b-cdn.net/bilder/zero2.png"
+                "url": "https://vrcdownloads.b-cdn.net/bilder/zero2.png",
+                "code": 200,
+                "content_type": "image/png"
             }
         ],
         "timestamp": "2025-11-17T21:58:17",
@@ -216,85 +287,139 @@
         ],
         "images": [
             {
-                "url": "https://assets.vrchat.com/content-home-upload/CombinedImageWall.png"
+                "url": "https://assets.vrchat.com/content-home-upload/CombinedImageWall.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_11b4429f-7eaa-4226-b57f-a90b5261a5b8.png"
+                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_11b4429f-7eaa-4226-b57f-a90b5261a5b8.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_3a154879-f6be-4850-bb32-bce8f6f9ba74.png"
+                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_3a154879-f6be-4850-bb32-bce8f6f9ba74.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_3b4075a1-082f-43d2-a0d5-325d84b7530a.png"
+                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_3b4075a1-082f-43d2-a0d5-325d84b7530a.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_590dd060-4a0e-411e-8aab-3f9275c44ab5.png"
+                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_590dd060-4a0e-411e-8aab-3f9275c44ab5.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_6f496ad3-c668-4f69-a318-791966218ad8.png"
+                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_6f496ad3-c668-4f69-a318-791966218ad8.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_88bef2f3-ca7f-4203-b25c-8db418d01ae6.png"
+                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_88bef2f3-ca7f-4203-b25c-8db418d01ae6.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_ae007214-bab3-4078-8796-f2bd6f5fa6ed.png"
+                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_ae007214-bab3-4078-8796-f2bd6f5fa6ed.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_c9562fb5-f0ac-4382-9f0a-b3e7e28289b4.png"
+                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_c9562fb5-f0ac-4382-9f0a-b3e7e28289b4.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_e9b0b199-ce7a-4970-9af1-4ce12487b5d5.png"
+                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_e9b0b199-ce7a-4970-9af1-4ce12487b5d5.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_f60c04a8-c44c-440a-bee6-f4e460438b0e.png"
+                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_f60c04a8-c44c-440a-bee6-f4e460438b0e.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_f7463702-fc56-4495-a429-2f5ba7ece331.png"
+                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_f7463702-fc56-4495-a429-2f5ba7ece331.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_f9f990ca-d7d8-44b6-bcd4-498b22b0b714.png"
+                "url": "https://assets.vrchat.com/content-home-upload/Home/avtr_f9f990ca-d7d8-44b6-bcd4-498b22b0b714.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://assets.vrchat.com/content-home-upload/Posters/Poster_Entrance.png"
+                "url": "https://assets.vrchat.com/content-home-upload/Posters/Poster_Entrance.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://assets.vrchat.com/content-home-upload/Posters/Poster_EntranceRight.png"
+                "url": "https://assets.vrchat.com/content-home-upload/Posters/Poster_EntranceRight.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://assets.vrchat.com/content-home-upload/Posters/Poster_Holoport.png"
+                "url": "https://assets.vrchat.com/content-home-upload/Posters/Poster_Holoport.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://assets.vrchat.com/content-home-upload/Posters/Poster_World.png"
+                "url": "https://assets.vrchat.com/content-home-upload/Posters/Poster_World.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_3a74609a-3451-4ab6-b709-774d6952099e.png"
+                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_3a74609a-3451-4ab6-b709-774d6952099e.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_4e14079d-733f-45ac-91fa-065731075251.png"
+                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_4e14079d-733f-45ac-91fa-065731075251.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_574e94e5-0c4b-49f7-aa89-7e8e6f612e0b.png"
+                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_574e94e5-0c4b-49f7-aa89-7e8e6f612e0b.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_666370c9-253e-40ff-b97e-211b33c8fe88.png"
+                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_666370c9-253e-40ff-b97e-211b33c8fe88.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_7b2adc2c-f6ef-4ad8-b9a2-f678b72bf7f8.png"
+                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_7b2adc2c-f6ef-4ad8-b9a2-f678b72bf7f8.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_8c4bef0c-3f57-48ef-b2ca-18291d4413f3.png"
+                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_8c4bef0c-3f57-48ef-b2ca-18291d4413f3.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_966f6c3b-587b-443d-86cb-4805658a91a0.png"
+                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_966f6c3b-587b-443d-86cb-4805658a91a0.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_b085947b-7c81-48da-a4f8-140d4cc8f58c.png"
+                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_b085947b-7c81-48da-a4f8-140d4cc8f58c.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_c6ba3917-2c8a-4db4-b8c5-8e7e8f1727ea.png"
+                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_c6ba3917-2c8a-4db4-b8c5-8e7e8f1727ea.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_fdfea4eb-4344-4e12-90e2-3497f391be60.png"
+                "url": "https://vrchat.github.io/content-home-Upload/Home/avtr_fdfea4eb-4344-4e12-90e2-3497f391be60.png",
+                "code": 200,
+                "content_type": "image/png"
             }
         ],
         "timestamp": "2025-11-17T21:16:35",
@@ -307,8 +432,8 @@
         "strings": [
             {
                 "url": "https://dusco.cc/_/purple?c=b",
-                "code": 522,
-                "content_type": "text/html"
+                "code": 0,
+                "content_type": ""
             }
         ],
         "images": [],
@@ -332,7 +457,7 @@
             {
                 "url": "https://gist.githubusercontent.com/Mwr247/a80c1f9060fc4fd46a8f00d589c47c5a/raw/pasavtrdb.txt",
                 "code": 200,
-                "content_type": "text/plain"
+                "content_type": "application/octet-stream"
             }
         ],
         "images": [],
@@ -347,7 +472,7 @@
             {
                 "url": "https://api.github.com/repos/Mattshark89/OpenFlight-VRC/releases?per_page=20",
                 "code": 200,
-                "content_type": "text/plain"
+                "content_type": "application/json"
             },
             {
                 "url": "https://mattshark89.github.io/OpenFlight-VRC/data.json",
@@ -394,27 +519,39 @@
             {
                 "url": "https://udonvr-db.github.io/1070177738553569340/Json",
                 "code": 200,
-                "content_type": "text/plain"
+                "content_type": "application/octet-stream"
             }
         ],
         "images": [
             {
-                "url": "https://volldeutsch.github.io/map/flex_flyer.jpg"
+                "url": "https://volldeutsch.github.io/map/flex_flyer.jpg",
+                "code": 404,
+                "content_type": "text/html"
             },
             {
-                "url": "https://volldeutsch.github.io/map/flex_plakat.jpg"
+                "url": "https://volldeutsch.github.io/map/flex_plakat.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             },
             {
-                "url": "https://volldeutsch.github.io/map/flex_poster.jpg"
+                "url": "https://volldeutsch.github.io/map/flex_poster.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             },
             {
-                "url": "https://volldeutsch.github.io/map/flip-poster.jpg"
+                "url": "https://volldeutsch.github.io/map/flip-poster.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             },
             {
-                "url": "https://volldeutsch.github.io/map/kirchenbuch.jpg"
+                "url": "https://volldeutsch.github.io/map/kirchenbuch.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             },
             {
-                "url": "https://volldeutsch.github.io/map/soloplakat.jpg"
+                "url": "https://volldeutsch.github.io/map/soloplakat.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             }
         ],
         "timestamp": "2025-11-17T21:56:06",
@@ -426,66 +563,106 @@
         "name": "place to eat cereal",
         "strings": [
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/Supporter-List/refs/heads/main/Server%20Booster.txt"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/Supporter-List/refs/heads/main/Server%20Booster.txt",
+                "code": 200,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/Supporter-List/refs/heads/main/Supporter%2B.txt"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/Supporter-List/refs/heads/main/Supporter%2B.txt",
+                "code": 200,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/Supporter-List/refs/heads/main/Supporter.txt"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/Supporter-List/refs/heads/main/Supporter.txt",
+                "code": 200,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/Supporter-List/refs/heads/main/Usernames.txt"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/Supporter-List/refs/heads/main/Usernames.txt",
+                "code": 200,
+                "content_type": "text/plain"
             }
         ],
         "images": [
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/1.png"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/1.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/10.png"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/10.png",
+                "code": 404,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/11.png"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/11.png",
+                "code": 404,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/12.png"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/12.png",
+                "code": 404,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/13.png"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/13.png",
+                "code": 404,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/14.png"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/14.png",
+                "code": 404,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/2.png"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/2.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/3.png"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/3.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/4.png"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/4.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/5.png"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/5.png",
+                "code": 404,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/7.png"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/7.png",
+                "code": 404,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/8.png"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/8.png",
+                "code": 404,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/9.png"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-AD-Posters/main/9.png",
+                "code": 404,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-Pictures/main/image_wall_2.png"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-Pictures/main/image_wall_2.png",
+                "code": 404,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-Pictures/main/image_wall_4.png"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-Pictures/main/image_wall_4.png",
+                "code": 404,
+                "content_type": "text/plain"
             },
             {
-                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-Pictures/main/image_wall_5.png"
+                "url": "https://raw.githubusercontent.com/rosefallvrc/VRC-Pictures/main/image_wall_5.png",
+                "code": 404,
+                "content_type": "text/plain"
             }
         ],
         "timestamp": "2025-11-18T14:12:22",
@@ -523,31 +700,34 @@
         "strings": [
             {
                 "url": "https://dmn.moe/a/6/co/0",
-                "code": 400,
-                "content_type": "application/json"
+                "code": 200,
+                "content_type": "application/json",
+                "requires_vrc_headers": true
             },
             {
                 "url": "https://dmn.moe/a/6/sr/59759",
                 "code": 200,
-                "content_type": "text/plain"
+                "content_type": "video/mp4"
             },
             {
                 "url": "https://dmn.moe/api/v6/hello/2025-11-13-01-live-pcflat0",
                 "code": 200,
-                "content_type": "text/plain"
+                "content_type": "application/json"
             },
             {
                 "url": "https://dmn.moe/api/v6/hello/2025-11-13-01-live-pcflat1",
                 "code": 200,
-                "content_type": "text/plain"
+                "content_type": "application/json"
             },
             {
                 "url": "https://dmn.moe/api/v6/hello/2025-11-13-01-live-pcvr0",
                 "code": 200,
-                "content_type": "text/plain"
+                "content_type": "application/json"
             },
             {
-                "url": "https://dmn.moe/api/v6/hello/2025-11-13-01-live-pcvr1"
+                "url": "https://dmn.moe/api/v6/hello/2025-11-13-01-live-pcvr1",
+                "code": 200,
+                "content_type": "application/json"
             },
             {
                 "url": "https://gist.githubusercontent.com/natarii/6deca41eebb1606817ac8ecbbd950feb/raw/83a2ddfd20de297c4bed15925345fc5c809f065f",
@@ -567,33 +747,49 @@
             {
                 "url": "https://makimakicrab.github.io/PatreonLoader/users",
                 "code": 200,
-                "content_type": "text/plain"
+                "content_type": "application/octet-stream"
             }
         ],
         "images": [
             {
-                "url": "https://makimaki.dev/vrchat/patreon/posters/active/1.png"
+                "url": "https://makimaki.dev/vrchat/patreon/posters/active/1.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://makimaki.dev/vrchat/patreon/posters/active/2.png"
+                "url": "https://makimaki.dev/vrchat/patreon/posters/active/2.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://makimaki.dev/vrchat/patreon/posters/active/3.png"
+                "url": "https://makimaki.dev/vrchat/patreon/posters/active/3.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://makimaki.dev/vrchat/patreon/posters/active/4.png"
+                "url": "https://makimaki.dev/vrchat/patreon/posters/active/4.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://makimaki.dev/vrchat/patreon/posters/active/5.png"
+                "url": "https://makimaki.dev/vrchat/patreon/posters/active/5.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://makimaki.dev/vrchat/patreon/posters/active/6.png"
+                "url": "https://makimaki.dev/vrchat/patreon/posters/active/6.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://makimaki.dev/vrchat/patreon/posters/active/7.png"
+                "url": "https://makimaki.dev/vrchat/patreon/posters/active/7.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://makimaki.dev/vrchat/patreon/posters/active/8.png"
+                "url": "https://makimaki.dev/vrchat/patreon/posters/active/8.png",
+                "code": 200,
+                "content_type": "image/png"
             }
         ],
         "timestamp": "2025-11-17T20:23:20",
@@ -605,7 +801,9 @@
         "name": "Weltseele VR Deutsch",
         "strings": [
             {
-                "url": "https://mattshark89.github.io/OpenFlight-VRC/data.json"
+                "url": "https://mattshark89.github.io/OpenFlight-VRC/data.json",
+                "code": 200,
+                "content_type": "application/json"
             }
         ],
         "images": [],
@@ -625,7 +823,9 @@
         ],
         "images": [
             {
-                "url": "https://zigg0r.github.io/Stingloading/flyers/flyer_AvatarTestingChamber.png"
+                "url": "https://zigg0r.github.io/Stingloading/flyers/flyer_AvatarTestingChamber.png",
+                "code": 200,
+                "content_type": "image/png"
             }
         ],
         "timestamp": "2025-11-17T22:10:56",
@@ -661,63 +861,101 @@
         "name": "Die Verborgene Anstalt ［ Deutsch ⁄ German ］",
         "strings": [
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Minecraft%20Map/Minecraft_DVA.cvs"
+                "url": "https://xaxuloxol.github.io/DVAposter/Minecraft%20Map/Minecraft_DVA.cvs",
+                "code": 200,
+                "content_type": "application/octet-stream"
             }
         ],
         "images": [
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Minecraft%20Map/Minecraft_DVA_cut.jpg"
+                "url": "https://xaxuloxol.github.io/DVAposter/Minecraft%20Map/Minecraft_DVA_cut.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Minecraft%20Map/Minecraft_full_cut_dark_edited.jpg"
+                "url": "https://xaxuloxol.github.io/DVAposter/Minecraft%20Map/Minecraft_full_cut_dark_edited.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/Alia_Iridis_Poster_-_alternative.jpg"
+                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/Alia_Iridis_Poster_-_alternative.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/Angelfreunde_E.V..png"
+                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/Angelfreunde_E.V..png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/DVAP.jpg"
+                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/DVAP.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/Eingang_L.jpg"
+                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/Eingang_L.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/Erdbeerplakat.png"
+                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/Erdbeerplakat.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/Magisphera_Plakat.png"
+                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/Magisphera_Plakat.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/OCTAGONPosterSticker_edited.jpg"
+                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/OCTAGONPosterSticker_edited.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/The_65th_of_VR-Chat_20241112_031820_0000.jpg"
+                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/The_65th_of_VR-Chat_20241112_031820_0000.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/WDV-Poster.png"
+                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/WDV-Poster.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/WE_WANT_YOU_AT_THE_WOLFPACK_edited.jpg"
+                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/WE_WANT_YOU_AT_THE_WOLFPACK_edited.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/WhatsApp_Bild_2025-03-10_um_19.41.48_bf38eddf.jpg"
+                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/WhatsApp_Bild_2025-03-10_um_19.41.48_bf38eddf.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/Workshop_Poster25.04.png"
+                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/Workshop_Poster25.04.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/fertige_club_event_bild_deutsch.jpg"
+                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/fertige_club_event_bild_deutsch.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/final_edited.jpg"
+                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/final_edited.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/neko_event_english.png"
+                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/neko_event_english.png",
+                "code": 200,
+                "content_type": "image/png"
             },
             {
-                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/qrh-poster.jpg"
+                "url": "https://xaxuloxol.github.io/DVAposter/Werbeposter/qrh-poster.jpg",
+                "code": 200,
+                "content_type": "image/jpeg"
             }
         ],
         "timestamp": "2025-11-17T22:40:55",

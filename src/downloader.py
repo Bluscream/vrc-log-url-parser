@@ -15,7 +15,7 @@ from .classes import World
 
 # Configuration
 OUTPUT_DIR = "www"
-REQUEST_TIMEOUT = 30
+REQUEST_TIMEOUT = 3  # Reduced from 30 to avoid long hangs
 REQUEST_DELAY = 0.5  # Delay between requests to be respectful
 MAX_RETRIES = 3
 
