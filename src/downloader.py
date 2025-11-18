@@ -52,14 +52,15 @@ class Downloader:
             is_string: Whether this is a string/text file
             skip_existing: If True, skip download if file already exists
         
-        Returns dict with 'success' (bool), 'code' (int), 'content_type' (str), 'error' (str), 'requires_vrc_headers' (bool)
+        Returns dict with 'success' (bool), 'code' (int), 'content_type' (str), 'error' (str), 'requires_vrc_headers' (bool), 'size' (int)
         """
         result = {
             "success": False,
             "code": 0,
             "content_type": "",
             "error": None,
-            "requires_vrc_headers": False
+            "requires_vrc_headers": False,
+            "size": None
         }
         
         # Create parent directories
@@ -67,9 +68,11 @@ class Downloader:
         
         # Skip if file already exists and skip_existing is True
         if skip_existing and output_path.exists():
-            print(f"  [SKIP] Already exists: {output_path.relative_to(self.output_dir)}")
+            file_size = output_path.stat().st_size
+            print(f"  [SKIP] Already exists: {output_path.relative_to(self.output_dir)} ({file_size:,} bytes)")
             result["success"] = True
             result["code"] = 200  # Assume success if file exists
+            result["size"] = file_size
             # Try to guess content type from file extension
             if output_path.suffix.lower() in ['.json']:
                 result["content_type"] = "application/json"
@@ -82,6 +85,7 @@ class Downloader:
         # Try downloading without headers first
         first_attempt_failed = False
         first_error = None
+        got_auth_error = False  # Track if we got 401/403 (suggests headers might be needed)
         
         for attempt in range(MAX_RETRIES):
             try:
@@ -89,6 +93,13 @@ class Downloader:
                 response = requests.get(url, headers={}, timeout=REQUEST_TIMEOUT, stream=True)
                 result["code"] = response.status_code
                 result["content_type"] = response.headers.get('Content-Type', '').split(';')[0].strip()
+                
+                # Check for authentication/authorization errors (401, 403) - these suggest headers might help
+                if result["code"] in (401, 403):
+                    got_auth_error = True
+                    first_attempt_failed = True
+                    first_error = requests.exceptions.HTTPError(f"{result['code']} {response.reason}")
+                    break
                 
                 response.raise_for_status()
                 
@@ -108,15 +119,30 @@ class Downloader:
                 print(f"  [OK] Downloaded: {output_path.relative_to(self.output_dir)} ({file_size:,} bytes)")
                 result["success"] = True
                 result["requires_vrc_headers"] = False
+                result["size"] = file_size
                 return result
                 
+            except requests.exceptions.HTTPError as e:
+                # Check if it's an auth error
+                if hasattr(e.response, 'status_code') and e.response.status_code in (401, 403):
+                    got_auth_error = True
+                    first_attempt_failed = True
+                    first_error = e
+                    break
+                first_attempt_failed = True
+                first_error = e
+                if attempt < MAX_RETRIES - 1:
+                    time.sleep(REQUEST_DELAY * (attempt + 1))  # Exponential backoff
+                else:
+                    # All retries failed without headers, but only try headers if we got auth error
+                    break
             except requests.exceptions.RequestException as e:
                 first_attempt_failed = True
                 first_error = e
                 if attempt < MAX_RETRIES - 1:
                     time.sleep(REQUEST_DELAY * (attempt + 1))  # Exponential backoff
                 else:
-                    # All retries failed without headers, try with headers
+                    # All retries failed without headers, but only try headers if we got auth error
                     break
             except Exception as e:
                 first_attempt_failed = True
@@ -126,8 +152,9 @@ class Downloader:
                 else:
                     break
         
-        # If first attempt failed, try with VRC headers
-        if first_attempt_failed:
+        # Only try with VRC headers if we got an auth error (401/403)
+        # This prevents false positives from transient network issues
+        if first_attempt_failed and got_auth_error:
             for attempt in range(MAX_RETRIES):
                 try:
                     response = requests.get(url, headers=self.headers, timeout=REQUEST_TIMEOUT, stream=True)
@@ -151,7 +178,9 @@ class Downloader:
                     file_size = output_path.stat().st_size
                     print(f"  [OK] Downloaded (with VRC headers): {output_path.relative_to(self.output_dir)} ({file_size:,} bytes)")
                     result["success"] = True
-                    result["requires_vrc_headers"] = True
+                    # Only mark as requiring headers if we got an auth error without headers
+                    result["requires_vrc_headers"] = got_auth_error
+                    result["size"] = file_size
                     return result
                     
                 except requests.exceptions.RequestException as e:
@@ -166,6 +195,11 @@ class Downloader:
                     print(f"  [FAIL] Unexpected error downloading {url}: {e}")
                     result["error"] = str(e)
                     return result
+        
+        # If we failed but didn't get an auth error, don't try headers - just return failure
+        if first_attempt_failed and not got_auth_error:
+            result["error"] = str(first_error) if first_error else "Download failed"
+            return result
         
         return result
     
@@ -222,8 +256,11 @@ class Downloader:
                 result = self.download_file(url, output_path, is_string=True, skip_existing=skip_existing)
                 
                 # Update World instances with download metadata
+                # Always update requires_vrc_headers flag (set to False if download succeeded without headers)
+                requires_vrc_headers = result.get("requires_vrc_headers", False)
+                size = result.get("size")
                 for world in worlds:
-                    world.update_string_metadata(url, result["code"], result["content_type"], result.get("requires_vrc_headers", False))
+                    world.update_string_metadata(url, result["code"], result["content_type"], requires_vrc_headers, size)
                 
                 if result["success"]:
                     string_success += 1
@@ -250,8 +287,11 @@ class Downloader:
                 result = self.download_file(url, output_path, is_string=False, skip_existing=skip_existing)
                 
                 # Update World instances with download metadata
+                # Always update requires_vrc_headers flag (set to False if download succeeded without headers)
+                requires_vrc_headers = result.get("requires_vrc_headers", False)
+                size = result.get("size")
                 for world in worlds:
-                    world.update_image_metadata(url, result["code"], result["content_type"], result.get("requires_vrc_headers", False))
+                    world.update_image_metadata(url, result["code"], result["content_type"], requires_vrc_headers, size)
                 
                 if result["success"]:
                     image_success += 1

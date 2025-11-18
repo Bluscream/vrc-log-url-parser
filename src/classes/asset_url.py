@@ -15,7 +15,8 @@ class AssetUrl:
         url: str,
         code: Optional[int] = None,
         content_type: Optional[str] = None,
-        requires_vrc_headers: bool = False
+        requires_vrc_headers: bool = False,
+        size: Optional[int] = None
     ):
         """
         Initialize an AssetUrl instance.
@@ -25,11 +26,13 @@ class AssetUrl:
             code: HTTP status code from download (None if not downloaded yet)
             content_type: Content type from response headers (None if not downloaded yet)
             requires_vrc_headers: Whether this URL requires VRC/Unity headers to download
+            size: File size in bytes (None if not downloaded yet)
         """
         self.url = url
         self.code = code
         self.content_type = content_type
         self.requires_vrc_headers = requires_vrc_headers
+        self.size = size
     
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'AssetUrl':
@@ -46,7 +49,8 @@ class AssetUrl:
             url=data.get("url", ""),
             code=data.get("code"),
             content_type=data.get("content_type"),
-            requires_vrc_headers=data.get("requires_vrc_headers", False)
+            requires_vrc_headers=data.get("requires_vrc_headers", False),
+            size=data.get("size")
         )
     
     def to_dict(self) -> Dict[str, Any]:
@@ -63,9 +67,11 @@ class AssetUrl:
             result["content_type"] = self.content_type
         if self.requires_vrc_headers:
             result["requires_vrc_headers"] = True
+        if self.size is not None:
+            result["size"] = self.size
         return result
     
-    def update(self, code: int, content_type: str, requires_vrc_headers: bool = False) -> None:
+    def update(self, code: int, content_type: str, requires_vrc_headers: bool = False, size: Optional[int] = None) -> None:
         """
         Update the metadata with download information.
         
@@ -73,10 +79,13 @@ class AssetUrl:
             code: HTTP status code
             content_type: Content type
             requires_vrc_headers: Whether this URL requires VRC/Unity headers
+            size: File size in bytes
         """
         self.code = code
         self.content_type = content_type
         self.requires_vrc_headers = requires_vrc_headers
+        if size is not None:
+            self.size = size
     
     def is_downloaded(self) -> bool:
         """
