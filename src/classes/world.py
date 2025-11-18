@@ -205,6 +205,16 @@ class World:
         """
         return [asset.url for asset in self.images]
     
+    def __eq__(self, other: object) -> bool:
+        """Check equality based on world ID."""
+        if not isinstance(other, World):
+            return False
+        return self.id == other.id
+    
+    def __hash__(self) -> int:
+        """Hash based on world ID."""
+        return hash(self.id)
+    
     def __repr__(self) -> str:
         """String representation of the World."""
         return f"World(id='{self.id}', name='{self.name}', strings={len(self.strings)}, images={len(self.images)})"

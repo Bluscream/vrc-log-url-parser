@@ -4,13 +4,14 @@ Main entry point for VRChat log parser and asset downloader.
 """
 
 import argparse
+import sys
 from pathlib import Path
 
 from src.log_parser import LogParser
 from src.downloader import Downloader
 from src.server import AssetServer
 from src.storage import load_worlds, save_worlds
-from src.config import default_config
+from src.config import default_config, ServerConfig
 
 
 def main():

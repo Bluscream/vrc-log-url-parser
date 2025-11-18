@@ -11,13 +11,12 @@ import os
 @dataclass(frozen=True)
 class DownloadConfig:
     """Configuration for asset downloading."""
-    output_dir: Path = Path("www")
-    request_timeout: int = 10
-    request_delay: float = 0.5
-    max_retries: int = 3
+    output_dir: Path = Path("www") # Directory to save downloaded files
+    request_timeout: int = 2  # Timeout in seconds
+    request_delay: float = 1  # Delay in seconds
+    max_retries: int = 3  # Maximum number of retries
     
-    # VRC/Unity headers for requests
-    headers: Dict[str, str] = field(default_factory=lambda: {
+    headers: Dict[str, str] = field(default_factory=lambda: { # VRC/Unity headers for requests
         'User-Agent': 'UnityPlayer/2022.3.22f1-DWR (UnityWebRequest/1.0, libcurl/8.5.0-DEV)',
         'Accept': '*/*',
         'Accept-Encoding': 'deflate, gzip',

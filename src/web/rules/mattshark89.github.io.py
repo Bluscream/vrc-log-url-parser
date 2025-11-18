@@ -3,15 +3,7 @@ Rule for mattshark89.github.io domain.
 Handles OpenFlight-VRC/data.json with contributors list.
 """
 
-import sys
-from pathlib import Path
 import json
-
-# Import Rule base class
-rules_init_path = Path(__file__).parent / '__init__.py'
-if str(rules_init_path.parent.parent.parent) not in sys.path:
-    sys.path.insert(0, str(rules_init_path.parent.parent.parent))
-
 from src.web.rules import Rule
 from typing import List
 import random

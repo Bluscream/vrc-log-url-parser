@@ -2,15 +2,16 @@
 Domain-specific rules for processing web server responses.
 """
 
-from typing import Optional, Dict, Any
+from typing import Protocol
 from pathlib import Path
 import importlib.util
 import sys
 
 
-class Rule:
+class Rule(Protocol):
     """
-    Base class for domain-specific rules.
+    Protocol for domain-specific rules.
+    Rules can be classes or modules with match/process functions.
     """
     
     def match(self, url: str) -> bool:
@@ -23,9 +24,15 @@ class Rule:
         Returns:
             True if this rule should process the URL, False otherwise
         """
-        return False
+        ...
     
-    def process(self, content: str, custom_names: list[str], custom_ids: list[str], replace_mode: str) -> str:
+    def process(
+        self, 
+        content: str, 
+        custom_names: list[str], 
+        custom_ids: list[str], 
+        replace_mode: str
+    ) -> str:
         """
         Process content and inject custom names/IDs.
         
@@ -38,7 +45,26 @@ class Rule:
         Returns:
             Processed content
         """
-        return content
+        ...
+
+
+class RuleWrapper:
+    """Wrapper for rule modules that define match/process functions."""
+    
+    def __init__(self, module):
+        self.module = module
+    
+    def match(self, url: str) -> bool:
+        return self.module.match(url)
+    
+    def process(
+        self, 
+        content: str, 
+        custom_names: list[str], 
+        custom_ids: list[str], 
+        replace_mode: str
+    ) -> str:
+        return self.module.process(content, custom_names, custom_ids, replace_mode)
 
 
 def load_all_rules(rules_dir: Path) -> list[Rule]:
@@ -49,21 +75,24 @@ def load_all_rules(rules_dir: Path) -> list[Rule]:
         rules_dir: Directory containing rule files
         
     Returns:
-        List of Rule instances
+        List of Rule instances (classes or wrappers)
     """
-    rules = []
+    rules: list[Rule] = []
     
     if not rules_dir.exists():
         return rules
     
-    # Find all Python files in rules directory
+    # Add package root to sys.path so rules can import from src
+    package_root = rules_dir.parent.parent.parent
+    package_root_str = str(package_root)
+    if package_root_str not in sys.path:
+        sys.path.insert(0, package_root_str)
+    
     for rule_file in rules_dir.glob("*.py"):
-        # Skip __init__.py
         if rule_file.name == "__init__.py":
             continue
         
         try:
-            # Load the module
             module_name = f"rule_{rule_file.stem}"
             spec = importlib.util.spec_from_file_location(module_name, rule_file)
             if spec is None or spec.loader is None:
@@ -76,17 +105,11 @@ def load_all_rules(rules_dir: Path) -> list[Rule]:
             # Look for a Rule class
             if hasattr(module, 'Rule'):
                 rule_class = module.Rule
-                if isinstance(rule_class, type) and issubclass(rule_class, Rule):
+                if isinstance(rule_class, type):
                     rules.append(rule_class())
+            # Look for match/process functions
             elif hasattr(module, 'process') and hasattr(module, 'match'):
-                # Create a wrapper rule
-                class WrapperRule(Rule):
-                    def match(self, url):
-                        return module.match(url)
-                    
-                    def process(self, content, custom_names, custom_ids, replace_mode):
-                        return module.process(content, custom_names, custom_ids, replace_mode)
-                rules.append(WrapperRule())
+                rules.append(RuleWrapper(module))
         
         except Exception as e:
             print(f"Warning: Could not load rule from {rule_file.name}: {e}")
@@ -94,7 +117,7 @@ def load_all_rules(rules_dir: Path) -> list[Rule]:
     return rules
 
 
-def find_matching_rule(url: str, rules: list[Rule]) -> Optional[Rule]:
+def find_matching_rule(url: str, rules: list[Rule]) -> Rule | None:
     """
     Find the first rule that matches the given URL.
     

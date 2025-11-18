@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import List
 
 from .classes import World
+from .exceptions import StorageError
 
 
 def load_worlds(file_path: Path) -> List[World]:
@@ -18,6 +19,9 @@ def load_worlds(file_path: Path) -> List[World]:
         
     Returns:
         List of World instances
+        
+    Raises:
+        StorageError: If loading fails
     """
     if not file_path.exists():
         return []
@@ -27,11 +31,13 @@ def load_worlds(file_path: Path) -> List[World]:
             data = json.load(f)
         
         if not isinstance(data, list):
-            raise ValueError(f"Expected list, got {type(data).__name__}")
+            raise StorageError(f"Expected list, got {type(data).__name__}")
         
         return [World.from_dict(world_data) for world_data in data]
+    except StorageError:
+        raise
     except Exception as e:
-        raise RuntimeError(f"Could not load {file_path}: {e}") from e
+        raise StorageError(f"Could not load {file_path}: {e}") from e
 
 
 def save_worlds(file_path: Path, worlds: List[World]) -> None:
@@ -43,7 +49,7 @@ def save_worlds(file_path: Path, worlds: List[World]) -> None:
         worlds: List of World instances
         
     Raises:
-        RuntimeError: If saving fails
+        StorageError: If saving fails
     """
     try:
         result_data = [world.to_dict() for world in worlds]
@@ -55,4 +61,4 @@ def save_worlds(file_path: Path, worlds: List[World]) -> None:
         with open(file_path, 'w', encoding='utf-8') as f:
             json.dump(result_data, f, indent=4, ensure_ascii=False)
     except Exception as e:
-        raise RuntimeError(f"Could not save {file_path}: {e}") from e
+        raise StorageError(f"Could not save {file_path}: {e}") from e

@@ -3,14 +3,6 @@ Rule for umbra999.github.io domain.
 Handles UserTags.txt and UserPermissions.txt formats.
 """
 
-import sys
-from pathlib import Path
-
-# Import Rule base class
-rules_init_path = Path(__file__).parent / '__init__.py'
-if str(rules_init_path.parent.parent.parent) not in sys.path:
-    sys.path.insert(0, str(rules_init_path.parent.parent.parent))
-
 from src.web.rules import Rule
 from typing import List
 import random

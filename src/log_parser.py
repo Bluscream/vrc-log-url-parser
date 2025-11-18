@@ -10,6 +10,7 @@ from typing import Dict, List, Optional
 from .utils import convert_timestamp
 from .classes import World
 from .config import ParserConfig, default_config
+from .exceptions import LogParseError
 
 
 # Regex patterns compiled at module level for performance
@@ -65,7 +66,7 @@ class LogParser:
                         timestamp, skip_strings, skip_images
                     )
         except Exception as e:
-            print(f"Error reading {file_path}: {e}")
+            raise LogParseError(f"Error reading {file_path}: {e}") from e
         
         return worlds
     
@@ -186,8 +187,7 @@ class LogParser:
             List of World instances
         """
         if not self.log_dir.exists():
-            print(f"Error: Directory not found: {self.log_dir}")
-            return existing_worlds or []
+            raise LogParseError(f"Directory not found: {self.log_dir}")
         
         # Find all output_log_*.txt files and sort by name (chronological order)
         log_files = sorted(self.log_dir.glob("output_log_*.txt"), key=lambda x: x.name)

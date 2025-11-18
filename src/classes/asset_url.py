@@ -96,6 +96,16 @@ class AssetUrl:
         """
         return self.code is not None and self.content_type is not None
     
+    def __eq__(self, other: object) -> bool:
+        """Check equality based on URL."""
+        if not isinstance(other, AssetUrl):
+            return False
+        return self.url == other.url
+    
+    def __hash__(self) -> int:
+        """Hash based on URL."""
+        return hash(self.url)
+    
     def __repr__(self) -> str:
         """String representation of the AssetUrl."""
         if self.is_downloaded():
